@@ -22,9 +22,14 @@
         'report/payslip_template.xml',
         'report/employee_pf_template.xml',
         'report/custom_report_payslip_template.xml',
+        'report/fnf_settlement_report.xml',
         'report/report_action.xml',
         'wizards/employee_payslip_wizard.xml',
         'wizards/employee_pf_report_wizard.xml',
+        'wizards/loan_balance_report_wizard_views.xml',
+        'wizards/fbr_tax_report_wizard_views.xml',
+        'wizards/payroll_analysis_wizard_views.xml',
+        'wizards/fnf_settlement_wizard_views.xml',
     ],
 
 

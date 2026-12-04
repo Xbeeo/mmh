@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Wizard form: months, year and employees -->
+    <record id="payroll_analysis_wizard_form" model="ir.ui.view">
+        <field name="name">payroll.analysis.wizard.form</field>
+        <field name="model">payroll.analysis.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Payroll Analysis">
+                <group>
+                    <group>
+                        <!-- many2many_tags shows the selected months as tags; no_create stops creating new months -->
+                        <field name="month_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="year"/>
+                    </group>
+                    <group>
+                        <field name="employee_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </group>
+                </group>
+                <footer>
+                    <!-- type="object" calls the Python method action_print -->
+                    <button string="Print Excel" name="action_print" type="object" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action: opens the wizard as a popup (target=new) -->
+    <record id="action_payroll_analysis_wizard" model="ir.actions.act_window">
+        <field name="name">Payroll Analysis</field>
+        <field name="res_model">payroll.analysis.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Menu under Attendance > Reporting -->
+    <menuitem id="menu_payroll_analysis"
+              name="Payroll Analysis"
+              parent="xbo_mmh_payroll_report.menu_payroll_reporting"
+              action="action_payroll_analysis_wizard"
+              sequence="70"/>
+</odoo>

@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Report Action -->
+    <record id="action_fnf_settlement_report" model="ir.actions.report">
+        <field name="name">FnF Settlement Report</field>
+        <field name="model">hr.payslip</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">xbo_mmh_payroll_report.fnf_settlement</field>
+        <field name="report_file">xbo_mmh_payroll_report.fnf_settlement</field>
+        <field name="print_report_name">'FnF Settlement - %s' % (object.employee_id.name)</field>
+    </record>
+
+    <!-- FnF Settlement Template -->
+    <template id="fnf_settlement">
+
+        <t t-call="web.html_container">
+
+            <t t-foreach="docs" t-as="o">
+
+                <t t-call="web.external_layout">
+
+                    <div class="page">
+
+                        <h2>Full &amp; Final Settlement Report</h2>
+
+                        <p t-field="o.name"/>
+
+                        <!-- Employee Information -->
+
+                        <t t-set="info" t-value="fnf_info.get(o.id, {})"/>
+
+                        <table class="table table-sm table-bordered">
+
+                            <tr>
+                                <td>
+                                    <strong>Employee Code</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.employee_id.employee_code"/>
+                                </td>
+                                <td>
+                                    <strong>Name</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.employee_id"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <strong>Station</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.employee_id.work_location_id"/>
+                                </td>
+                                <td>
+                                    <strong>Designation</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.employee_id.job_id"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <strong>Email</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.employee_id.work_email"/>
+                                </td>
+                                <td>
+                                    <strong>Identification No</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.employee_id.identification_id"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <strong>Department</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.employee_id.department_id"/>
+                                </td>
+                                <td>
+                                    <strong>Employment Status</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.employee_id.contract_type_id"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <strong>Joining Date</strong>
+                                </td>
+                                <td>
+                                    <span t-esc="info.get('joining_date') or ''"/>
+
+                                </td>
+                                <td>
+                                    <strong>Confirmation Date</strong>
+                                </td>
+                                <td>
+                                    <span t-esc="info.get('confirmation_date') or ''"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <strong>Resign Date</strong>
+                                </td>
+                                <td>
+                                    <span t-esc="info.get('resign_date') or ''"/>
+                                </td>
+                                <td>
+                                    <strong>Leaving Date</strong>
+                                </td>
+                                <td>
+                                    <span t-esc="info.get('leaving_date') or ''"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <strong>FnF Start Date</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.date_from"
+                                          t-options='{"format": "dd/MM/yyyy"}'/>
+                                </td>
+                                <td>
+                                    <strong>FnF End Date</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.date_to"
+                                          t-options='{"format": "dd/MM/yyyy"}'/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <strong>FnF Days</strong>
+                                </td>
+                                <td>
+                                    <span t-esc="info.get('fnf_days', 0)"/>
+                                </td>
+                                <td>
+                                    <strong>Total Period of Service</strong>
+                                </td>
+                                <td>
+                                    <span t-esc="info.get('service_period') or ''"/>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>
+                                    <strong>Gross Salary</strong>
+                                </td>
+                                <td>
+                                    <span t-field="o.employee_id.wage"/>
+                                </td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+
+                        </table>
+
+
+                        <!-- Salary Details -->
+                        <table class="table table-sm">
+
+                            <thead style="background-color:#c2d6d6;">
+
+                                <tr>
+                                    <th style="font-weight:bold;color:black;">
+                                        Name
+                                    </th>
+                                    <th style="font-weight:bold;color:black;">
+                                        Number Of Days
+                                    </th>
+                                    <th style="font-weight:bold;color:black;">
+                                        Amount
+                                    </th>
+                                    <th style="font-weight:bold;color:black;">
+                                        Total
+                                    </th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                <tr t-foreach="o.line_ids.filtered(lambda line: line.appears_on_payslip)"
+                                    t-as="line"
+                                    t-att-style="'background-color:#c2d6d6; font-weight:bold;' if line.name in ['Gross', 'Taxable Salary', 'Net Salary'] else ''">
+
+                                    <!-- Name -->
+                                    <td>
+                                        <span t-field="line.name"/>
+                                    </td>
+
+                                    <!-- Number Of Days -->
+                                    <td>
+
+                                        <t t-if="line.name == 'Basic Salary'">
+
+                                            <span t-esc="'{:,.2f}'.format(
+                                                o.worked_days_line_ids.filtered(
+                                                    lambda w: w.name == 'Normal Working Days paid at 100%'
+                                                )[:1].number_of_days
+                                            )"/>
+
+                                        </t>
+
+                                        <t t-if="line.name == 'Paid Time Off'">
+
+                                            <span t-esc="'{:,.2f}'.format(
+                                                abs(o.worked_days_line_ids.filtered(
+                                                    lambda w: w.name == 'Paid Time Off'
+                                                )[:1].number_of_days)
+                                            )"/>
+
+                                        </t>
+
+                                        <t t-if="line.name == 'Special Leave'">
+
+                                            <span t-esc="'{:,.2f}'.format(
+                                                abs(o.worked_days_line_ids.filtered(
+                                                    lambda w: w.name == 'Special Leave'
+                                                )[:1].number_of_days)
+                                            )"/>
+
+                                        </t>
+
+                                        <t t-if="line.name == 'Public Holiday'">
+
+                                            <span t-esc="'{:,.2f}'.format(
+                                                abs(o.worked_days_line_ids.filtered(
+                                                    lambda w: w.name == 'Global Leaves'
+                                                )[:1].number_of_days)
+                                            )"/>
+
+                                        </t>
+
+                                        <t t-if="line.name == 'Short Hours Deduction'">
+
+                                            <span t-esc="'{:,.2f}'.format(o.late_count or 0.0)"/>
+
+                                        </t>
+
+                                        <t t-if="line.name == 'Late Deduction'">
+
+                                            <span t-esc="'{:,.2f}'.format(o.shd_count or 0.0)"/>
+
+                                        </t>
+
+                                    </td>
+
+                                    <!-- Amount -->
+                                    <td>
+                                        <span t-esc="line.amount"
+                                              t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                    </td>
+
+                                    <!-- Total -->
+                                    <td>
+                                        <span t-esc="line.total"
+                                              t-options='{"widget": "monetary", "display_currency": o.company_id.currency_id}'/>
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                        <!-- Signature -->
+                        <p style="
+                            text-align:center;
+                            font-weight:bold;
+                            margin-top:50px;
+                        ">
+                            <strong>
+                                This is an automatically generated payslip and does not require any signature
+                            </strong>
+                        </p>
+
+                    </div>
+
+                </t>
+
+            </t>
+
+        </t>
+
+    </template>
+
+</odoo>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="loan_balance_report_wizard_form" model="ir.ui.view">
+        <field name="name">loan.balance.report.wizard.form</field>
+        <field name="model">loan.balance.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Loan Balance Report">
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="status"/>
+                    </group>
+                    <group>
+                        <field name="loan_type_id" options="{'no_create': True}"/>
+                        <field name="employee_ids" widget="many2many_tags"
+                               placeholder="Leave empty for all employees"
+                               context="{'active_test': False}"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_print_excel" type="object" string="Print Excel"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="loan_balance_report_wizard_action" model="ir.actions.act_window">
+        <field name="name">Loan Balance Report</field>
+        <field name="res_model">loan.balance.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_loan_balance_report"
+              name="Loan Balance Report"
+              parent="xbo_mmh_payroll_report.menu_payroll_reporting"
+              action="loan_balance_report_wizard_action"
+              sequence="50"/>
+</odoo>

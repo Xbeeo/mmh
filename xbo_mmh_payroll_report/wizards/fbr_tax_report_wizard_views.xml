@@ -1,0 +1,41 @@
+<odoo>
+    <!-- Wizard form: month, year and employee fields -->
+    <record id="fbr_tax_report_wizard_form" model="ir.ui.view">
+        <field name="name">fbr.tax.report.wizard.form</field>
+        <field name="model">fbr.tax.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="FBR Tax Report">
+                <group>
+                    <group>
+                        <!-- many2many_tags shows the selected months as tags -->
+                        <field name="month_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="year"/>
+                    </group>
+                    <group>
+                        <field name="employee_ids" widget="many2many_tags"/>
+                    </group>
+                </group>
+                <footer>
+                    <!-- type="object" calls the Python method action_print -->
+                    <button string="Print Excel" name="action_print" type="object" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action: opens the wizard as a popup (target=new) -->
+    <record id="action_fbr_tax_report_wizard" model="ir.actions.act_window">
+        <field name="name">FBR Tax Report</field>
+        <field name="res_model">fbr.tax.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Menu item under the Payroll Reporting menu -->
+    <menuitem id="menu_fbr_tax_report"
+              name="FBR Tax Report"
+              parent="xbo_mmh_payroll_report.menu_payroll_reporting"
+              action="action_fbr_tax_report_wizard"
+              sequence="50"/>
+</odoo>

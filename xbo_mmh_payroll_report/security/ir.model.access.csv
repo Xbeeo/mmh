@@ -1,3 +1,7 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_employee_payslip_wizard,employee.payslip.wizard,model_employee_payslip_wizard,base.group_user,1,1,1,1
 access_employee_pf_wizard,employee.pf.wizard,model_employee_pf_wizard,base.group_user,1,1,1,1
+access_loan_balance_report_wizard,loan.balance.report.wizard,model_loan_balance_report_wizard,base.group_user,1,1,1,1
+access_fbr_tax_report_wizard,fbr.tax.report.wizard,model_fbr_tax_report_wizard,,1,1,1,1
+access_payroll_analysis_wizard,payroll.analysis.wizard,model_payroll_analysis_wizard,,1,1,1,1
+access_fnf_settlement_wizard,fnf.settlement.wizard,model_fnf_settlement_wizard,,1,1,1,1
