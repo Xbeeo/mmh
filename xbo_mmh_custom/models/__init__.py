@@ -36,3 +36,4 @@ from . import account_payment_register
 from . import view_access
 from . import account_account
 from . import base_view
+from . import hr_employee_schedules_history
