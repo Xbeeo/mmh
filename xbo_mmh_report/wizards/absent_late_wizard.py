@@ -137,6 +137,7 @@ class AbsentLateWizard(models.TransientModel):
                         'check_in': '-',
                         'check_out': '-',
                         'worked_hours': '00:00',
+                        'late_by': '-',
                     })
 
                     continue
@@ -182,6 +183,15 @@ class AbsentLateWizard(models.TransientModel):
 
                 # Check late status
                 if check_in > late_time:
+                    # Calculate actual late duration from scheduled start
+                    late_duration = check_in - scheduled_start
+
+                    late_hours = int(late_duration.total_seconds() // 3600)
+                    late_minutes = int(
+                        (late_duration.total_seconds() % 3600) // 60
+                    )
+
+                    late_by = f'{late_hours:02d}:{late_minutes:02d}'
 
                     report_lines.append({
                         'date': current_date.strftime('%d-%m-%Y'),
@@ -190,6 +200,7 @@ class AbsentLateWizard(models.TransientModel):
                         'check_in': check_in.strftime('%I:%M %p'),
                         'check_out': checkout_text,
                         'worked_hours': worked_hours,
+                        'late_by': late_by,
                     })
 
             current_date += timedelta(days=1)

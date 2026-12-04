@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Wizard form: date range and employees -->
+    <record id="shift_history_report_wizard_form" model="ir.ui.view">
+        <field name="name">shift.history.report.wizard.form</field>
+        <field name="model">shift.history.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Shift History Report">
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="employee_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </group>
+                </group>
+                <footer>
+                    <!-- type="object" calls the Python method action_print -->
+                    <button string="Print Excel" name="action_print" type="object" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action: opens the wizard as a popup (target=new) -->
+    <record id="action_shift_history_report_wizard" model="ir.actions.act_window">
+        <field name="name">Shift History Report</field>
+        <field name="res_model">shift.history.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Menu under Attendance > Reporting -->
+    <menuitem id="menu_shift_history_report"
+              name="Shift History Report"
+              parent="hr_attendance.menu_hr_attendance_reporting"
+              action="action_shift_history_report_wizard"
+              sequence="60"/>
+</odoo>

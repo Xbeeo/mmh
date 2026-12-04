@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_work_schedule_report_wizard_form" model="ir.ui.view">
+        <field name="name">work.schedule.report.wizard.form</field>
+        <field name="model">work.schedule.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Work Schedule Report">
+                <group>
+                    <group>
+                        <field name="month"/>
+                        <field name="year"/>
+                    </group>
+                    <group>
+                        <field name="employee_ids"
+                               widget="many2many_tags"
+                               options="{'no_create': True}"/>
+                    </group>
+                </group>
+
+                <footer>
+                    <button name="action_print_excel"
+                            string="Export Excel"
+                            type="object"
+                            class="btn-primary"/>
+
+                    <button string="Cancel"
+                            special="cancel"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_work_schedule_report" model="ir.actions.act_window">
+        <field name="name">Work Schedule Report</field>
+        <field name="res_model">work.schedule.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_work_schedule_report"
+              name="Work Schedule Report"
+              parent="hr_attendance.menu_hr_attendance_reporting"
+              action="action_work_schedule_report"
+              sequence="55"/>
+
+</odoo>

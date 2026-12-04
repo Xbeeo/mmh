@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Wizard form: date range and employees -->
+    <record id="employee_attendance_summary_wizard_form" model="ir.ui.view">
+        <field name="name">employee.attendance.summary.wizard.form</field>
+        <field name="model">employee.attendance.summary.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Employee Attendance summary report">
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="employee_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </group>
+                </group>
+                <footer>
+                    <!-- type="object" calls the Python method action_print -->
+                    <button string="Print Excel" name="action_print" type="object" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action: opens the wizard as a popup (target=new) -->
+    <record id="action_employee_attendance_summary_wizard" model="ir.actions.act_window">
+        <field name="name">Employee Attendance summary report</field>
+        <field name="res_model">employee.attendance.summary.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Menu under Time Off > Reporting -->
+    <menuitem id="menu_employee_attendance_summary"
+              name="Employee Attendance summary report"
+              parent="hr_attendance.menu_hr_attendance_reporting"
+              action="action_employee_attendance_summary_wizard"
+              sequence="60"/>
+</odoo>

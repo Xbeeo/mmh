@@ -49,6 +49,13 @@
         'wizards/stock_expiry_wizard_views.xml',
         'wizards/purchase_analysis_wizard_views.xml',
         'wizards/income_report_wizard_views.xml',
+        'wizards/attendance_detail_report_wizard_views.xml',
+        'wizards/work_schedule_report_views.xml',
+        'wizards/attendance_working_hours_summary_wizard_views.xml',
+        'wizards/leave_request_report_wizard_views.xml',
+        'wizards/employee_attendance_summary_wizard_views.xml',
+        'wizards/employee_leave_summary_wizard_views.xml',
+        'wizards/shift_history_report_wizard_views.xml',
 
     ],
 

@@ -22,7 +22,6 @@
     <!-- Report Action -->
 
 
-
     <!-- PDF Template -->
 
     <template id="report_absent_late_employee">
@@ -62,6 +61,7 @@
                                 <th>Check In</th>
                                 <th>Check Out</th>
                                 <th>Worked Hours</th>
+                                <th>Late By</th>
 
                             </tr>
                         </thead>
@@ -103,6 +103,10 @@
                                             <span t-esc="line['worked_hours']"/>
                                         </td>
 
+                                        <td>
+                                            <span t-esc="line['late_by']"/>
+                                        </td>
+
                                     </tr>
 
                                 </t>
@@ -112,7 +116,7 @@
                             <t t-else="">
 
                                 <tr>
-                                    <td colspan="6"
+                                    <td colspan="7"
                                         class="text-center">
 
                                         No Absent or Late Employees Found.

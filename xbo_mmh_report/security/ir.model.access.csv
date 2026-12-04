@@ -11,3 +11,10 @@ access_sale_analysis_wizard,sale.analysis.wizard,model_sale_analysis_wizard,acco
 access_income_report_wizard,income.report.wizard,model_income_report_wizard,account.group_account_user,1,1,1,1
 access_purchase_analysis_wizard,access.purchase.analysis.wizard,model_purchase_analysis_wizard,purchase.group_purchase_user,1,1,1,1
 access_absent_late_wizard,access.absent.late.wizard,model_absent_late_wizard,,1,1,1,1
+access_attendance_detail_report_wizard,access.attendance.detail.report.wizard,model_attendance_detail_report_wizard,,1,1,1,1
+access_work_schedule_report_wizard,work.schedule.report.wizard,model_work_schedule_report_wizard,,1,1,1,1
+access_attendance_working_hours_summary_wizard,attendance.working.hours.summary.wizard,model_attendance_working_hours_summary_wizard,,1,1,1,1
+access_leave_request_report_wizard,leave.request.report.wizard,model_leave_request_report_wizard,,1,1,1,1
+access_employee_attendance_summary_wizard,employee.attendance.summary.wizard,model_employee_attendance_summary_wizard,,1,1,1,1
+access_employee_leave_summary_wizard,employee.leave.summary.wizard,model_employee_leave_summary_wizard,,1,1,1,1
+access_shift_history_report_wizard,shift.history.report.wizard,model_shift_history_report_wizard,,1,1,1,1
