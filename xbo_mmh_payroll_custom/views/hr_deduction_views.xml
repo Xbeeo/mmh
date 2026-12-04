@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- List view of deductions -->
+    <record id="hr_deduction_list" model="ir.ui.view">
+        <field name="name">hr.deduction.list</field>
+        <field name="model">hr.deduction</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="rule_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form view of a deduction: code and rule are filled automatically -->
+    <record id="hr_deduction_form" model="ir.ui.view">
+        <field name="name">hr.deduction.form</field>
+        <field name="model">hr.deduction</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="rule_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hr_deduction" model="ir.actions.act_window">
+        <field name="name">Deductions</field>
+        <field name="res_model">hr.deduction</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Menu under Payroll > Configuration -->
+    <menuitem id="menu_hr_deduction"
+              name="Deductions"
+              parent="om_hr_payroll.menu_hr_payroll_configuration"
+              action="action_hr_deduction"
+              sequence="90"/>
+
+    <!-- Payslip form: Deduction list right after Other Inputs -->
+    <record id="hr_payslip_form_deduction" model="ir.ui.view">
+        <field name="name">hr.payslip.form.deduction</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="om_hr_payroll.view_hr_payslip_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='input_line_ids']" position="after">
+                <separator string="Deduction"/>
+                <field name="deduction_line_ids" readonly="state in ('done', 'cancel')">
+                    <list editable="bottom">
+                        <field name="deduction_id" options="{'no_create': True}"/>
+                        <field name="description"/>
+                        <field name="amount" sum="Total"/>
+                    </list>
+                </field>
+            </xpath>
+        </field>
+    </record>
+</odoo>

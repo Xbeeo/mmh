@@ -45,6 +45,9 @@
                         <setting id="excess_leave_deduction_account" string="Short Hours Deduction" company_dependent="1" >
                             <field name="excess_leave_deduction_account_id" options="{'no_create': True, 'no_open': True}"/>
                         </setting>
+                        <setting id="deductions_account" string="Deductions" company_dependent="1" >
+                            <field name="deductions_account_id" options="{'no_create': True, 'no_open': True}"/>
+                        </setting>
 
                     </setting>
                 </block>

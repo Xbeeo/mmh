@@ -38,6 +38,10 @@ class ResCompanyInh(models.Model):
                                                               string='Bank/Cash Account',
                                                               tracking=True)
 
+    deductions_account_id = fields.Many2one('account.account',
+                                                              string='Deduction Account',
+                                                              tracking=True)
+
 class ConfigSettingsInherit(models.TransientModel):
     _inherit = 'res.config.settings'
 
@@ -109,6 +113,10 @@ class ConfigSettingsInherit(models.TransientModel):
     Bank_Cash_account_id = fields.Many2one(comodel_name='account.account',
                                                         related='company_id.Bank_Cash_account_id',
                                                         readonly=False, string="Bank/Cash Account")
+
+    deductions_account_id = fields.Many2one('account.account',
+                                            related='company_id.deductions_account_id',
+                                            string='Deduction Account',readonly=False)
 
 
 

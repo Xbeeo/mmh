@@ -7,6 +7,7 @@
         <field name="arch" type="xml">
             <list string="Loan Requests">
                 <field name="name"/>
+                <field name="reason"/>
                 <field name="employee_id"/>
                 <field name="loan_amount" sum="Total Loan Amount"/>
                 <field name="date"/>
@@ -29,11 +30,11 @@
                     <button name="action_reset_to_draft" type="object" string="Reset To Draft"
                             invisible="state != 'waiting_approval_1'"
                             class="oe_highlight"/>
-                    <button name="action_fixed_installment"
-                            type="object"
-                            string="Fixed Installment"
-                            class="oe_highlight"
-                            invisible="state != 'approve'"/>
+<!--                    <button name="action_fixed_installment"-->
+<!--                            type="object"-->
+<!--                            string="Fixed Installment"-->
+<!--                            class="oe_highlight"-->
+<!--                            invisible="state != 'approve'"/>-->
                     <button name="action_approve" type="object"
                             string="Approve" invisible="state != 'waiting_approval_1'"
                             class="oe_highlight"
@@ -71,10 +72,11 @@
                         <field name="currency_id"
                                options="{'no_create': True}" readonly="state != 'draft'"/>
                         <field name="type_code" invisible="1"/>
+                        <field name="reason" readonly="state != 'draft'"/>
                     </group>
                     <notebook>
                         <page string="Installments" readonly="state != 'draft'">
-                            <field name="loan_lines">
+                            <field name="loan_lines" readonly="state != 'draft'">
                                 <list string="Installments" editable="bottom">
                                     <field name="date"/>
                                     <field name="amount"/>

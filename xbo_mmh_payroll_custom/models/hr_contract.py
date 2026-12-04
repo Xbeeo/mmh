@@ -19,6 +19,8 @@ class HrContract(models.Model):
     pf_percentage = fields.Float(string="PF %")
     eobi_percentage = fields.Float(string="EOBI %")
     wht_amount = fields.Monetary(string="W.H.T Amount", help="W.H.T Amount")
+    confirmation_date = fields.Date(string="Confirmation Date", help="Confirmation Date")
+    resignation_date = fields.Date(string="Resignation Date", help="Resignation Date")
 
 
     @api.onchange('gross_salary')
@@ -431,3 +433,12 @@ class HrContract(models.Model):
             self.env['hr.payslip.input'].search([('payslip_id', '=', inputs.id), ('code', '=', 'LOAS')]).mapped(
                 'amount'))
         return obj_amount
+
+    @api.model
+    def hr_deduction_calculation(self, payslip, deduction_id):
+        # All deduction lines of this payslip for this one deduction
+        lines = self.env['hr.deduction.input'].search([
+            ('payslip_id', '=', payslip.id),
+            ('deduction_id', '=', deduction_id),
+        ])
+        return sum(lines.mapped('amount'))  # Total amount, used by the salary rule

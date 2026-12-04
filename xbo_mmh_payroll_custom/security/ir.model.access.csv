@@ -18,7 +18,10 @@ access_provident_fund_detail_lines_user,provident_fund_detail_lines_user,model_p
 access_provident_fund_profit_user,provident_fund_profit_user,model_provident_fund_profit,base.group_user,1,1,1,0
 access_provident_fund_disbursed_user,provident_fund_disbursed_user,model_provident_fund_disbursed,base.group_user,1,1,1,0
 access_tax_slab_line,tax_slab_line,model_tax_slab_line,,1,1,1,1
+access_fbr_tax_month,fbr.tax.month,model_fbr_tax_month,,1,1,1,1
+access_hr_deduction_user,hr.deduction.user,model_hr_deduction,base.group_user,1,1,1,1
+access_hr_deduction_input,hr.deduction.input,model_hr_deduction_input,base.group_user,1,1,1,1
 
-access_hr_loan_fixed_installment,hr.loan.fixed.installment.wizard,model_hr_loan_fixed_installment_wizard,base.group_user,1,1,1,1
+
 
 

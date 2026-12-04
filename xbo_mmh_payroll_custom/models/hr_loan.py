@@ -114,6 +114,8 @@ class HrLoan(models.Model):
          ], string="State", default='draft', help="The current state of the "
                                                   "loan request.", copy=False, tracking=True)
 
+    reason = fields.Char(string="Reason")
+
 
     @api.onchange('loan_amount')
     def check_loan_amount(self):

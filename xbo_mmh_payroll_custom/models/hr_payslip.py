@@ -10,6 +10,7 @@ class HrPayslip(models.Model):
 
     late_count = fields.Integer(string='Late Count')
     shd_count = fields.Integer(string='Shd Count')
+    deduction_line_ids = fields.One2many('hr.deduction.input', 'payslip_id', string='Deductions')
 
     @api.model
     def get_inputs(self, contract_ids, date_from, date_to):
@@ -206,6 +207,32 @@ class HrPayslip(models.Model):
         for line in self.input_line_ids:
             if line.loan_line_id:
                 line.loan_line_id.paid = True
+                line.loan_line_id.paid_amount = line.amount
+                remaining_amount = line.loan_line_id.amount - line.amount
+                next_installments = line.loan_line_id.loan_id.loan_lines.filtered(
+                    lambda line_x: (
+                            not line_x.paid
+                            and line_x.date > line.loan_line_id.date
+                    )
+                ).sorted(
+                    key=lambda line: line.date
+                )
+
+                if remaining_amount > 0:
+
+                    if not next_installments:
+                        raise UserError(
+                            _("There are no future unpaid installments "
+                              "to distribute the remaining amount.")
+                        )
+
+                    amount_per_installment = (
+                            remaining_amount / len(next_installments)
+                    )
+
+                    for line_y in next_installments:
+                        line_y.amount += amount_per_installment
+
                 line.loan_line_id.loan_id._compute_total_amount()
 
         self.write({'state': 'done'})
@@ -477,6 +504,35 @@ class HrPayslip(models.Model):
                         'tax_line_id': line.salary_rule_id.account_tax_id.id,
                     })
                     line_ids1.append(credit_line)
+            deduction_codes = [c for c in self.env['hr.deduction'].search([]).mapped('code') if c]
+            # All payslip lines whose rule code belongs to a deduction of the hr.deduction model
+            deduction_lines = slip.details_by_salary_rule_category.filtered(
+                lambda l: l.code in deduction_codes)
+
+            if deduction_lines and not slip.company_id.deductions_account_id:
+                # Account is checked once, only if this payslip really has deduction lines
+                raise UserError(
+                    _('Missing Deductions Account in General Setting'))
+
+            for line in deduction_lines:  # One journal item for every deduction line of this payslip
+                amount = abs(currency.round(slip.credit_note and -line.total or line.total))
+                if not currency.is_zero(amount):
+                    credit_account_id = slip.company_id.deductions_account_id.id
+
+                    if credit_account_id:
+                        credit_line = (0, 0, {
+                            'name': line.name,
+                            'partner_id': line._get_partner_id(credit_account=True),
+                            'account_id': credit_account_id,
+                            'journal_id': slip.journal_id.id,
+                            'date': date,
+                            'debit': amount < 0.0 and -amount or 0.0,
+                            'credit': amount > 0.0 and amount or 0.0,
+                            'analytic_distribution': {
+                                line.salary_rule_id.analytic_account_id.id: 100} if line.salary_rule_id.analytic_account_id else {},
+                            'tax_line_id': line.salary_rule_id.account_tax_id.id,
+                        })
+                        line_ids1.append(credit_line)
 
 
             move_dict['line_ids'] = line_ids1
@@ -910,3 +966,12 @@ class HrPayslipRun(models.Model):
         for line in self.slip_ids:
             line.custom_action_payslip_done()
         return self.write({'state': 'done'})
+
+class HrPayslipLine(models.Model):
+    _inherit = 'hr.payslip.line'
+
+    def _get_partner_id(self, credit_account):
+        """Return the partner of the employee this payslip line belongs to.
+        It is used as partner_id on every journal item made from the payslip."""
+        self.ensure_one()
+        return self.slip_id.employee_id.work_contact_id.id or False

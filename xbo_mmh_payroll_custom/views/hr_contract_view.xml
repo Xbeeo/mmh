@@ -6,6 +6,11 @@
         <field name="model">hr.version</field>
         <field name="inherit_id" ref="hr.hr_contract_template_form_view"/>
         <field name="arch" type="xml">
+            <xpath expr="//field[@name='department_id']" position="after">
+                <field name="confirmation_date" />
+                <field name="resignation_date" />
+            </xpath>
+
             <xpath expr="//field[@name='wage']" position="attributes">
                 <attribute name="nolabel">0</attribute>
                 <attribute name="string">Basic Salary</attribute>

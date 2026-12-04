@@ -18,4 +18,6 @@ from . import res_config_setting
 from . import account_move
 from . import hr_leave_allocation
 from . import tax_slab_line
+from . import fbr_tax_month
+from . import hr_deduction
 

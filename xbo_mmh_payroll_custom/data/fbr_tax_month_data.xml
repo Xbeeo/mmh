@@ -1,0 +1,17 @@
+<odoo>
+    <!-- noupdate="1": do not overwrite these records on module upgrade -->
+    <data noupdate="1">
+        <record id="fbr_month_1" model="fbr.tax.month"><field name="name">January</field><field name="number">1</field></record>
+        <record id="fbr_month_2" model="fbr.tax.month"><field name="name">February</field><field name="number">2</field></record>
+        <record id="fbr_month_3" model="fbr.tax.month"><field name="name">March</field><field name="number">3</field></record>
+        <record id="fbr_month_4" model="fbr.tax.month"><field name="name">April</field><field name="number">4</field></record>
+        <record id="fbr_month_5" model="fbr.tax.month"><field name="name">May</field><field name="number">5</field></record>
+        <record id="fbr_month_6" model="fbr.tax.month"><field name="name">June</field><field name="number">6</field></record>
+        <record id="fbr_month_7" model="fbr.tax.month"><field name="name">July</field><field name="number">7</field></record>
+        <record id="fbr_month_8" model="fbr.tax.month"><field name="name">August</field><field name="number">8</field></record>
+        <record id="fbr_month_9" model="fbr.tax.month"><field name="name">September</field><field name="number">9</field></record>
+        <record id="fbr_month_10" model="fbr.tax.month"><field name="name">October</field><field name="number">10</field></record>
+        <record id="fbr_month_11" model="fbr.tax.month"><field name="name">November</field><field name="number">11</field></record>
+        <record id="fbr_month_12" model="fbr.tax.month"><field name="name">December</field><field name="number">12</field></record>
+    </data>
+</odoo>
