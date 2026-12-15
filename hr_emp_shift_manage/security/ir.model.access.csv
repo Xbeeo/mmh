@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hr_shift_user,hr.shift user,model_hr_shift,base.group_user,1,0,0,0
+access_hr_shift_manager,hr.shift manager,model_hr_shift,hr_attendance.group_hr_attendance_manager,1,1,1,1
+access_hr_shift_line_user,hr.shift.line user,model_hr_shift_line,base.group_user,1,0,0,0
+access_hr_shift_line_manager,hr.shift.line manager,model_hr_shift_line,hr_attendance.group_hr_attendance_manager,1,1,1,1
+access_hr_roaster_user,hr.roaster user,model_hr_roaster,base.group_user,1,1,1,0
+access_hr_roaster_manager,hr.roaster manager,model_hr_roaster,hr_attendance.group_hr_attendance_manager,1,1,1,

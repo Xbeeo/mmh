@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Shift ki list view (Odoo 19 mein tag <list> hai, <tree> nahi) -->
+    <record id="hr_shift_view_list" model="ir.ui.view">
+        <field name="name">hr.shift.list</field>
+        <field name="model">hr.shift</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>         <!-- drag karke order badalne ka handle -->
+                <field name="name"/>
+                <field name="buffer_minutes"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Shift ki form view -->
+    <record id="hr_shift_view_form" model="ir.ui.view">
+        <field name="name">hr.shift.form</field>
+        <field name="model">hr.shift</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <!-- Timing badalne ke baad purani attendances update karne ka button -->
+                    <button name="action_recompute_attendance" type="object"
+                            string="Recompute Attendance Shifts"
+                            confirm="This will recompute the shift of ALL attendances. Continue?"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="buffer_minutes"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Timings">
+                            <!-- Har din ki ek line. Overnight ke liye To &lt; From likhein (e.g. 22:00 se 06:00) -->
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="dayofweek"/>
+                                    <field name="hour_from" widget="float_time"/>
+                                    <field name="hour_to" widget="float_time"/>
+                                    <field name="duration" widget="float_time"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Menu click par ye action khulega -->
+    <record id="hr_shift_action" model="ir.actions.act_window">
+        <field name="name">Shifts</field>
+        <field name="res_model">hr.shift</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Attendance app ke andar "Shifts" menu (sirf attendance manager ko dikhay ga) -->
+    <menuitem id="menu_hr_shift"
+              name="Shifts"
+              parent="hr_attendance.menu_hr_attendance_root"
+              action="hr_shift_action"
+              groups="hr_attendance.group_hr_attendance_manager"
+              sequence="90"/>
+</odoo>

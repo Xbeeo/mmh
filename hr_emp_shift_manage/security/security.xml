@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Multi-company rule: user sirf apni company ki (ya khali company wali) shifts dekh sakay -->
+    <record id="hr_shift_company_rule" model="ir.rule">
+        <field name="name">HR Shift: multi-company</field>
+        <field name="model_id" ref="model_hr_shift"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>
