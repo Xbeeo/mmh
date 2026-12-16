@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Runs on every module update: makes the approval server actions that
+         were already created send their emails through the mail queue. -->
+    <function model="dynamic.approval" name="_optimize_server_action_code"/>
+</odoo>

@@ -60,6 +60,11 @@
                                 class="oe_highlight"
                                 invisible="state not in ('update')"
                                 groups="all_in_one_dynamic_approvals_pro.group_all_in_one_dynamic_approval_administrator"/>
+                        <button name="action_add_pending_approval_column"
+                                string="Update Pending Approval and Bulk Actions"
+                                type="object"
+                                invisible="state not in ('active','old','multi_state_activated','apply','update')"
+                                groups="all_in_one_dynamic_approvals_pro.group_all_in_one_dynamic_approval_administrator"/>
                         <button name="action_approval_cancel" string="Cancel"
                                 invisible="state not in ('active','old','multi_state_activated','apply','update')"
                                 type="object"
@@ -121,6 +126,7 @@
                                 <field name="remove_reports"
                                        readonly="state not in ['draft']"/>
                                 <field name="state_count" invisible="1"/>
+                                <field name="pending_approver_field_id" invisible="1"/>
                                 <field name="add_filter"
                                        readonly="state not in ['draft']"/>
                                 <field name="search_view_name"

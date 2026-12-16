@@ -21,3 +21,4 @@
 #
 # #######################################################################################
 from . import approval_reject_reason
+from . import bulk_reject_reason

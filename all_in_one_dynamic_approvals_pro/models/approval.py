@@ -21,11 +21,15 @@
 #
 ########################################################################################
 import base64
+import logging
+import re
 import xml.etree.ElementTree as ET
 import odoo
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 from datetime import datetime
+
+_logger = logging.getLogger(__name__)
 
 
 def _export_xml_id(self):
@@ -200,6 +204,9 @@ class Approval(models.Model):
     check_old_records_id = fields.Many2one('ir.model.fields')
 
     approve_state_id = fields.Many2one('ir.model.fields')
+    pending_approver_field_id = fields.Many2one('ir.model.fields')
+    bulk_approve_action_id = fields.Many2one('ir.actions.server')
+    bulk_reject_action_id = fields.Many2one('ir.actions.server')
     reject_reason_id = fields.Many2one('ir.model.fields')
 
     report_action_ids = fields.Many2many('ir.actions.report',
@@ -697,7 +704,7 @@ for rec in self:
                             rec.x_approval_id.group_id.write({'user_ids': [(4,val['approver_id'],0)]})
                         else:
                             if rec.create_uid and rec.id:
-                                rec.message_post(body="Approval request failed since approval type is Custom and Custom field does not meet the requirements for Custom Approval.",
+                                rec.with_context(mail_notify_force_send=False).message_post(body="Approval request failed since approval type is Custom and Custom field does not meet the requirements for Custom Approval.",
                                           subject="Approval Request Failed")
                                 self.env['mail.mail'].sudo().create({
                                             'subject': rec._description +" Approval failed",
@@ -778,7 +785,7 @@ for rec in self:
                                                 '<br/>'
                                                 '<t t-if="%s % +self.env.company.website+ ">'
                                                 '</table>'
-                                            }).send()
+                                            })
                                 
                             
                     elif approver.approval_type_id.approval_type == 'manager' and rec.create_uid:
@@ -787,7 +794,7 @@ for rec in self:
                             rec.x_approval_id.group_id.write({'user_ids': [(4,val['approver_id'],0)]})
                         else:
                             if rec.create_uid:
-                                rec.message_post(body="Approval request failed since approval type is manager and no manager set for sale order created user",
+                                rec.with_context(mail_notify_force_send=False).message_post(body="Approval request failed since approval type is manager and no manager set for sale order created user",
                                           subject="Approval Request Failed")
                                 self.env['mail.mail'].sudo().create({
                                             'subject': rec._description +" Approval failed",
@@ -867,7 +874,7 @@ for rec in self:
                                                 '<br/>'
                                                 '<t t-if="%s % +self.env.company.website+ ">'
                                                 '</table>'
-                                            }).send()
+                                            })
                     lines.append((0, 0, val))
                     rec.write({'x_approver_ids':lines})
         else:
@@ -917,7 +924,7 @@ for rec in self:
                             rec.x_approval_id.group_id.write({'user_ids': [(4,val['approver_id'],0)]})
                         else:
                             if rec.create_uid and rec.id:
-                                rec.message_post(body="Approval request failed since approval type is Custom and Custom field does not meet the requirements for Custom Approval.",
+                                rec.with_context(mail_notify_force_send=False).message_post(body="Approval request failed since approval type is Custom and Custom field does not meet the requirements for Custom Approval.",
                                           subject="Approval Request Failed")
                                 self.env['mail.mail'].sudo().create({
                                             'subject': rec._description +" Approval failed",
@@ -997,7 +1004,7 @@ for rec in self:
                                                 '<br/>'
                                                 '<t t-if="%s % +self.env.company.website+ ">'
                                                 '</table>'
-                                            }).send()
+                                            })
                                 
                             
                     elif approver.approval_type_id.approval_type == 'manager' and rec.create_uid:
@@ -1006,7 +1013,7 @@ for rec in self:
                             rec.x_approval_id.group_id.write({'user_ids': [(4,val['approver_id'],0)]})
                         else:
                             if rec.create_uid:
-                                rec.message_post(body="Approval request failed since approval type is manager and no manager set for sale order created user",
+                                rec.with_context(mail_notify_force_send=False).message_post(body="Approval request failed since approval type is manager and no manager set for sale order created user",
                                           subject="Approval Request Failed")
                                 self.env['mail.mail'].sudo().create({
                                             'subject': rec._description +" Approval failed",
@@ -1087,7 +1094,7 @@ for rec in self:
                                                 '<br/>'
                                                 '<t t-if="%s % +self.env.company.website+ ">'
                                                 '</table>'
-                                            }).send()
+                                            })
                     lines.append((0, 0, val))
                     rec.write({'x_approver_ids':lines}) 
     else:
@@ -1116,7 +1123,7 @@ for rec in self:
                                                  '%Y-%m-%d %H:%M:%S')
                     }
             if not parent.user_id.id and rec.create_uid:
-                rec.message_post(body="Approval request failed since there is no Related User set for "+ parent.name,
+                rec.with_context(mail_notify_force_send=False).message_post(body="Approval request failed since there is no Related User set for "+ parent.name,
                               subject="Approval Request Failed")
                 self.env['mail.mail'].sudo().create({
                                     'subject': rec._description +" Approval failed",
@@ -1196,7 +1203,7 @@ for rec in self:
                                         '<br/>'
                                         '<t t-if="%s % +self.env.company.website+ ">'
                                         '</table>'
-                                    }).send()
+                                    })
             lines.append((0, 0, val))
             rec.write({'x_approver_ids':lines})
             parent = parent.parent_id
@@ -1245,7 +1252,7 @@ for rec in self:
                                                  '%Y-%m-%d %H:%M:%S')
                     }
             if not approver.user_id.id and rec.create_uid:
-                rec.message_post(body="Approval request failed since there is no Related User set for "+ approver.name,
+                rec.with_context(mail_notify_force_send=False).message_post(body="Approval request failed since there is no Related User set for "+ approver.name,
                               subject="Approval Request Failed")
                 self.env['mail.mail'].sudo().create({
                                     'subject': rec._description +" Approval failed",
@@ -1326,7 +1333,7 @@ for rec in self:
                                         '<br/>'
                                         '<t t-if="%s % +self.env.company.website+ ">'
                                         '</table>'
-                                    }).send()
+                                    })
             lines.append((0, 0, val))
             rec.write({'x_approver_ids':lines})
     """
@@ -1389,7 +1396,7 @@ for rec in self:
                             rec.x_approval_id.group_id.write({'user_ids': [(4,val['approver_id'],0)]})
                         else:
                             if rec.create_uid and rec.id:
-                                rec.message_post(body="Approval request failed since approval type is Custom and Custom field does not meet the requirements for Custom Approval.",
+                                rec.with_context(mail_notify_force_send=False).message_post(body="Approval request failed since approval type is Custom and Custom field does not meet the requirements for Custom Approval.",
                                           subject="Approval Request Failed")
                                 self.env['mail.mail'].sudo().create({
                                             'subject': rec._description +" Approval failed",
@@ -1470,14 +1477,14 @@ for rec in self:
                                                 '<br/>'
                                                 '<t t-if="%s % +self.env.company.website+ ">'
                                                 '</table>'
-                                            }).send()
+                                            })
                     elif approver.approval_type_id.approval_type == 'manager' and rec.create_uid:
                         if rec.create_uid.employee_id.parent_id.user_id:
                             val['approver_id'] = rec.create_uid.employee_id.parent_id.user_id.id
                             rec.x_approval_id.group_id.write({'user_ids': [(4,val['approver_id'],0)]})
                         else:
                             if rec.create_uid:
-                                rec.message_post(body="Approval request failed since approval type is manager and no manager set for sale order created user",
+                                rec.with_context(mail_notify_force_send=False).message_post(body="Approval request failed since approval type is manager and no manager set for sale order created user",
                                           subject="Approval Request Failed")
                                 self.env['mail.mail'].sudo().create({
                                             'subject': rec._description +" Approval failed",
@@ -1558,7 +1565,7 @@ for rec in self:
                                                 '<br/>'
                                                 '<t t-if="%s % +self.env.company.website+ ">'
                                                 '</table>'
-                                            }).send()
+                                            })
                     lines.append((0, 0, val))
                     rec.write({'x_approver_ids':lines})
         else:
@@ -1608,7 +1615,7 @@ for rec in self:
                             rec.x_approval_id.group_id.write({'user_ids': [(4,val['approver_id'],0)]})
                         else:
                             if rec.create_uid and rec.id:
-                                rec.message_post(body="Approval request failed since approval type is Custom and Custom field does not meet the requirements for Custom Approval.",
+                                rec.with_context(mail_notify_force_send=False).message_post(body="Approval request failed since approval type is Custom and Custom field does not meet the requirements for Custom Approval.",
                                           subject="Approval Request Failed")
                                 self.env['mail.mail'].sudo().create({
                                             'subject': rec._description +" Approval failed",
@@ -1689,14 +1696,14 @@ for rec in self:
                                                 '<br/>'
                                                 '<t t-if="%s % +self.env.company.website+ ">'
                                                 '</table>'
-                                            }).send()
+                                            })
                     elif approver.approval_type_id.approval_type == 'manager' and rec.create_uid:
                         if rec.create_uid.employee_id.parent_id.user_id:
                             val['approver_id'] = rec.create_uid.employee_id.parent_id.user_id.id
                             rec.x_approval_id.group_id.write({'user_ids': [(4,val['approver_id'],0)]})
                         else:
                             if rec.create_uid:
-                                rec.message_post(body="Approval request failed since approval type is manager and no manager set for sale order created user",
+                                rec.with_context(mail_notify_force_send=False).message_post(body="Approval request failed since approval type is manager and no manager set for sale order created user",
                                           subject="Approval Request Failed")
                                 self.env['mail.mail'].sudo().create({
                                             'subject': rec._description +" Approval failed",
@@ -1777,7 +1784,7 @@ for rec in self:
                                                 '<br/>'
                                                 '<t t-if="%s % +self.env.company.website+ ">'
                                                 '</table>'
-                                            }).send()
+                                            })
                     lines.append((0, 0, val))
                     rec.write({'x_approver_ids':lines}) 
     else:
@@ -1806,7 +1813,7 @@ for rec in self:
                                                  '%Y-%m-%d %H:%M:%S')
                     }
             if not parent.user_id.id and rec.create_uid:
-                rec.message_post(body="Approval request failed since there is no Related User set for "+ parent.name,
+                rec.with_context(mail_notify_force_send=False).message_post(body="Approval request failed since there is no Related User set for "+ parent.name,
                               subject="Approval Request Failed")
                 self.env['mail.mail'].sudo().create({
                                     'subject': rec._description +" Approval failed",
@@ -1887,7 +1894,7 @@ for rec in self:
                                         '<br/>'
                                         '<t t-if="%s % +self.env.company.website+ ">'
                                         '</table>'
-                                    }).send()
+                                    })
             lines.append((0, 0, val))
             rec.write({'x_approver_ids':lines})
             if parent.parent_id != self.env.user.employee_id.parent_id:
@@ -1939,7 +1946,7 @@ for rec in self:
                                                  '%Y-%m-%d %H:%M:%S')
                     }
             if not approver.user_id.id and rec.create_uid:
-                rec.message_post(body="Approval request failed since there is no Related User set for "+ approver.name,
+                rec.with_context(mail_notify_force_send=False).message_post(body="Approval request failed since there is no Related User set for "+ approver.name,
                               subject="Approval Request Failed")
                 self.env['mail.mail'].sudo().create({
                                     'subject': rec._description +" Approval failed",
@@ -2020,7 +2027,7 @@ for rec in self:
                                         '<br/>'
                                         '<t t-if="%s % +self.env.company.website+ ">'
                                         '</table>'
-                                    }).send()
+                                    })
             lines.append((0, 0, val))
             rec.write({'x_approver_ids':lines})
     """
@@ -2312,7 +2319,7 @@ for user in users:
                         '</tr>'
                         '</tbody>'
                         '</table>'
-                }).send()
+                })
     current_user = record.x_approver_ids.filtered(lambda l: l.approver_id == env.user)
     sequ = current_user[0].sequence + 1
     next_user_id = record.x_approver_ids.filtered(lambda l: l.sequence == sequ)
@@ -2403,7 +2410,7 @@ for user in users:
                             '</tr>'
                             '</tbody>'
                             '</table>'
-                    }).send()
+                    })
     if current_user[0].sequence == next_user_id.sequence - 1:
         next_user_id.write({'approval_email_status': 'sent', 'start_date': datetime.datetime.now().strftime(
                                          '%Y-%m-%d %H:%M:%S') })
@@ -2413,12 +2420,12 @@ for user in users:
     if 'approve' not in record.x_approver_ids.mapped('approval_status'):
         record.write({'x_approve':True, 'x_approve_state':'approved', 'x_need_to_approve': False,'x_multi_state': True})
     if record.env['ir.model'].search([('model', '=', current_moodel)]).is_mail_thread:
-        record.message_post(body=record._description+" is Approved, and the Approval Duration is " + str(user.approval_duration)+" .", subject="Approved")
-        record.message_post(body="The approval request is Approved and Info mail sent to the created user " + record.create_uid.name+" .", subject="Approved Mail")
+        record.with_context(mail_notify_force_send=False).message_post(body=record._description+" is Approved, and the Approval Duration is " + str(user.approval_duration)+" .", subject="Approved")
+        record.with_context(mail_notify_force_send=False).message_post(body="The approval request is Approved and Info mail sent to the created user " + record.create_uid.name+" .", subject="Approved Mail")
         parallel_approvers_case = record.x_approver_ids.mapped('sequence')
         if next_user_id and next_user_id.approver_id:
             if len(parallel_approvers_case) > 1 and parallel_approvers_case[1] != parallel_approvers_case[0]:
-                record.message_post(body="The " + record._description + " Approval request email is sent to the next approver " + next_user_id.approver_id.name+" .", subject="Email Sent")
+                record.with_context(mail_notify_force_send=False).message_post(body="The " + record._description + " Approval request email is sent to the next approver " + next_user_id.approver_id.name+" .", subject="Email Sent")
 """)
             self.approve_server_action_id = self.env[
                 'ir.actions.server'].sudo().create({'name': approve_action_name,
@@ -2450,7 +2457,7 @@ for user in record.x_approver_ids.filtered(lambda l: l.approval_status != 'appro
     if 'approve' in record.x_approver_ids.mapped('approval_status'):
         record.write({'x_approve':True, 'x_approve_state':'approve'})
     if record.env['ir.model'].search([('model', '=', current_moodel)]).is_mail_thread:
-        record.message_post(body=record._description+" Approval request is resubmitted .", subject="Resubmitted")
+        record.with_context(mail_notify_force_send=False).message_post(body=record._description+" Approval request is resubmitted .", subject="Resubmitted")
     """)
             self.re_send_server_action_id = self.env[
                 'ir.actions.server'].sudo().create(
@@ -2578,10 +2585,10 @@ for record in self:
                             '</tr>'
                         '</tbody>'
                         '</table>'
-                     }).send()
+                     })
                 if record.env['ir.model'].search([('model', '=', self._name)]).is_mail_thread:
                     if record.company_id.id in record.x_approver_ids.approval_id.company_id.ids:
-                        record.message_post(body=record._description+" approval request mail is sent to the first approver " +rec.approver_id.name+ " .", subject="First Approval Mail Shared")
+                        record.with_context(mail_notify_force_send=False).message_post(body=record._description+" approval request mail is sent to the first approver " +rec.approver_id.name+ " .", subject="First Approval Mail Shared")
           if rec.approval_type_id.approval_type == 'manager' and self.create_uid:
               if self.create_uid.employee_id.parent_id.user_id:
                 rec.write({'approver_id': self.create_uid.employee_id.parent_id.user_id})"""
@@ -2703,10 +2710,10 @@ for record in self:
                             '</tr>'
                         '</tbody>'
                         '</table>'
-                     }).send()
+                     })
                 if record.env['ir.model'].search([('model', '=', self._name)]).is_mail_thread:
                     if record.company_id.id in record.x_approver_ids.approval_id.company_id.ids:
-                        record.message_post(body=record._description+" approval request mail is sent to the first approver " +rec.approver_id.name+ " .", subject="First Approval Mail Shared")
+                        record.with_context(mail_notify_force_send=False).message_post(body=record._description+" approval request mail is sent to the first approver " +rec.approver_id.name+ " .", subject="First Approval Mail Shared")
           if rec.approval_type_id.approval_type == 'manager' and self.create_uid:
               if self.create_uid.employee_id.parent_id.user_id:
                   rec.write({'approver_id': self.create_uid.employee_id.parent_id.user_id})"""
@@ -2879,7 +2886,7 @@ for record in data:
                             '</tr>'
                             '</tbody>'
                             '</table>'
-                    }).send()
+                    })
                 approver.write({'is_send': True})
             for authority in record.x_approval_id.user_ids:
                 env['mail.mail'].sudo().create({
@@ -2966,11 +2973,11 @@ for record in data:
                                         '</tr>'
                                         '</tbody>'
                                         '</table>'
-                                }).send()
+                                })
             record.write({'x_reminder_mail': True})
             if record.env['ir.model'].search([('model', '=', '""" + model + """')]).is_mail_thread:
-                record.message_post(body="Approval request " + (record.name or '') + " delayed by " + approver.approver_id.name + "." "Its escalated to the authority" + str(record.x_approval_id.user_ids.mapped('partner_id.name')) + " ." , subject="Approval Request Delayed")
-                record.message_post(body="The approval request is delayed and Info mail sent to the created user " + record.create_uid.name+" .", subject="Approval Delayed")
+                record.with_context(mail_notify_force_send=False).message_post(body="Approval request " + (record.name or '') + " delayed by " + approver.approver_id.name + "." "Its escalated to the authority" + str(record.x_approval_id.user_ids.mapped('partner_id.name')) + " ." , subject="Approval Request Delayed")
+                record.with_context(mail_notify_force_send=False).message_post(body="The approval request is delayed and Info mail sent to the created user " + record.create_uid.name+" .", subject="Approval Delayed")
                                 """
                             })
         self.multiple_server_action_id = self.check_approval_delay.ir_actions_server_id.id
@@ -2980,6 +2987,7 @@ for record in data:
             state_data = []
         else:
             state_data = self.model_states.mapped('value')
+        self._create_pending_approver_field()
         if not self.list_view_id:
             if self.add_approval_status_to_list:
                 if self.is_enabled:
@@ -3048,6 +3056,7 @@ for record in data:
                 self.write({
                     'list_view_id': [(6, 0, ids)],
                 })
+        self._add_pending_field_to_list_views()
 
         if not self.search_view_id:
             if self.add_approval_status_to_list:
@@ -3078,6 +3087,8 @@ for record in data:
                 self.write({
                     'search_view_id': [(6, 0, ids)],
                 })
+        self._add_pending_filter_to_search_views()
+        self._create_bulk_actions()
 
         if not self.view_id:
             stage_id = self.model_id.field_id.filtered(
@@ -3591,6 +3602,303 @@ for record in data:
                     body=self._description + " for " + self.approval_name + " is Created by " + self.env.user.name,
                     subject="Approval Created")
 
+    def _get_pending_approver_compute_code(self):
+        """Code of the computed ``x_pending_approver`` field created on the
+        approval model. It shows the name(s) of the approver(s) on whom the
+        record is currently pending.
+
+        The code runs inside safe_eval with separate locals, so it avoids
+        lambdas/comprehensions that would capture local variables."""
+        self.ensure_one()
+        if self.model_id.field_id.filtered(lambda l: l.name == 'stage_id'):
+            other_state = ("line.approve_stage_id and "
+                           "line.approve_stage_id.rec_id != "
+                           "str(record.stage_id.id)")
+        else:
+            other_state = ("line.approve_state and "
+                           "line.approve_state.value != record.state")
+        code = """
+for record in self:
+    names = []
+    if record.x_approval_id and record.x_approve_state == 'approve':
+        pending = []
+        for line in record.x_approver_ids:
+            if line.approval_status != 'approved':
+                skip = False
+                if record.x_approval_id.state_specific_approval:
+                    if OTHER_STATE:
+                        skip = True
+                if not skip:
+                    pending.append(line)
+        first = True
+        min_seq = 0
+        for line in pending:
+            if first:
+                min_seq = line.sequence
+                first = False
+            if line.sequence < min_seq:
+                min_seq = line.sequence
+        for line in pending:
+            if line.sequence == min_seq:
+                if line.approver_id:
+                    if line.approver_id.name not in names:
+                        names.append(line.approver_id.name)
+    record['x_pending_approver'] = ', '.join(names)
+"""
+        return code.replace('OTHER_STATE', other_state)
+
+    def _create_pending_approver_field(self):
+        """Create the stored computed 'Pending Approval' field on the approval
+        model (shows who the record is pending on and allows Group By)."""
+        self.ensure_one()
+        if (self.pending_approver_field_id or not self.approver_ids
+                or not self.approve_state_id):
+            return
+        existing = self.env['ir.model.fields'].sudo().search(
+            [('model_id', '=', self.model_id.id),
+             ('name', '=', 'x_pending_approver')], limit=1)
+        if existing:
+            self.pending_approver_field_id = existing
+            return
+        has_stage = bool(self.model_id.field_id.filtered(
+            lambda l: l.name == 'stage_id'))
+        depends = ('x_approval_id, x_approver_ids.approval_status, '
+                   'x_approver_ids.approver_id, x_approve_state, '
+                   + ('stage_id' if has_stage else 'state'))
+        self.pending_approver_field_id = self.env[
+            'ir.model.fields'].sudo().create({
+                'ttype': 'char',
+                'name': 'x_pending_approver',
+                'field_description': 'Pending Approval',
+                'model_id': self.model_id.id,
+                'readonly': True,
+                'store': True,
+                'depends': depends,
+                'compute': self._get_pending_approver_compute_code(),
+            })
+        # make sure records that already exist get their value
+        try:
+            records = self.env[self.model_id.model].sudo().with_context(
+                active_test=False).search([])
+            field = records._fields.get('x_pending_approver')
+            if records and field:
+                self.env.add_to_compute(field, records)
+                records.flush_recordset(['x_pending_approver'])
+        except Exception:
+            _logger.exception("Could not compute Pending Approval for the "
+                              "existing %s records", self.model_id.model)
+
+    def _drop_pending_approver_field(self):
+        """Remove the pending approval field from the views and delete it."""
+        for approval in self:
+            field = approval.pending_approver_field_id
+            if not field:
+                continue
+            for view in (approval.list_view_id | approval.search_view_id).sudo():
+                arch = view.arch_base or ''
+                new_arch = re.sub(r'<field name="x_pending_approver"[^>]*/>',
+                                  '', arch)
+                new_arch = re.sub(r'<filter[^>]*name="groupby_pending_approver"'
+                                  r'[^>]*/>', '', new_arch)
+                if new_arch != arch:
+                    view.arch_base = new_arch
+            field.sudo().depends = False
+            field.sudo().unlink()
+
+    def _add_pending_field_to_list_views(self):
+        """Add the 'Pending Approval' column to the list views extended by
+        this approval (next to the 'Approval Status' column)."""
+        for approval in self:
+            if not approval.pending_approver_field_id:
+                continue
+            optional = 'show' if approval.is_enabled else 'hide'
+            pending_field = ('<field name="x_pending_approver" '
+                             'optional="%s"/>' % optional)
+            for view in approval.list_view_id.sudo():
+                arch = view.arch_base or ''
+                if 'x_pending_approver' in arch or '</xpath>' not in arch:
+                    continue
+                view.arch_base = arch.replace(
+                    '</xpath>', pending_field + '</xpath>', 1)
+
+    def _add_pending_filter_to_search_views(self):
+        """Add 'Pending Approval' to the Group By options of the search
+        views extended by this approval."""
+        for approval in self:
+            if not approval.pending_approver_field_id:
+                continue
+            group_filter = (
+                '<filter string="Pending Approval" '
+                'name="groupby_pending_approver" domain="[]" '
+                'context="{\'group_by\': \'x_pending_approver\'}"/>')
+            for view in approval.search_view_id.sudo():
+                arch = view.arch_base or ''
+                if ('groupby_pending_approver' in arch
+                        or '</xpath>' not in arch):
+                    continue
+                view.arch_base = arch.replace(
+                    '</xpath>', group_filter + '</xpath>', 1)
+
+    def _create_bulk_actions(self):
+        """Create the 'Bulk Approve' and 'Bulk Reject' actions shown in the
+        Actions menu of the list view, for the approvers of this approval."""
+        for approval in self:
+            if not approval.approve_server_action_id or not approval.group_id:
+                continue
+            common = {
+                'model_id': approval.model_id.id,
+                'state': 'code',
+                'binding_model_id': approval.model_id.id,
+                'binding_type': 'action',
+                'binding_view_types': 'list',
+                'group_ids': [(6, 0, approval.group_id.ids)],
+            }
+            actions = self.env['ir.actions.server'].sudo()
+            if not approval.bulk_approve_action_id:
+                approval.bulk_approve_action_id = actions.create(dict(
+                    common, name='Bulk Approve',
+                    code="action = env['dynamic.approval']"
+                         ".bulk_approve_records(records)"))
+            if not approval.bulk_reject_action_id:
+                approval.bulk_reject_action_id = actions.create(dict(
+                    common, name='Bulk Reject',
+                    code="action = env['dynamic.approval']"
+                         ".bulk_reject_open(records)"))
+
+    @api.model
+    def _bulk_check_record(self, record):
+        """Same conditions as the Approve / Reject buttons of the form view.
+
+        Returns an empty string when the current user can approve/reject the
+        record, otherwise the reason why not."""
+        approval = record.x_approval_id.sudo()
+        if not approval:
+            return _("No approval is applied on this record")
+        if record.x_approve_state in ('reject', 'approved'):
+            return _("Already approved") if record.x_approve_state == \
+                'approved' else _("Already rejected")
+        user = self.env.user
+        user_groups = (user.all_group_ids if 'all_group_ids' in user._fields
+                       else user.group_ids)
+        if approval.group_id not in user_groups:
+            return _("You are not an approver")
+        if not record.x_approver_status_checker:
+            return _("Not waiting for your approval")
+        return ""
+
+    @api.model
+    def _bulk_result_action(self, title, done, skipped, failed):
+        """Notification summarising the result of a bulk operation."""
+        def names(items, limit=8):
+            out = ["%s (%s)" % (rec.display_name, why) for rec, why in items[:limit]]
+            if len(items) > limit:
+                out.append(_("and %s more", len(items) - limit))
+            return "; ".join(out)
+
+        parts = [_("Done: %s", len(done))]
+        if skipped:
+            parts.append(_("Skipped: %(count)s - %(names)s",
+                           count=len(skipped), names=names(skipped)))
+        if failed:
+            parts.append(_("Failed: %(count)s - %(names)s",
+                           count=len(failed), names=names(failed)))
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': title,
+                'message': ". ".join(parts),
+                'type': 'success' if not (skipped or failed) else 'warning',
+                'sticky': bool(skipped or failed),
+                'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
+            },
+        }
+
+    @api.model
+    def bulk_approve_records(self, records):
+        """Approve many records at once, exactly as the Approve button of the
+        form does for each of them (records the user cannot approve are
+        skipped and reported)."""
+        done, skipped, failed = [], [], []
+        for record in records:
+            why = self._bulk_check_record(record)
+            if why:
+                skipped.append((record, why))
+                continue
+            action_id = record.x_approval_id.sudo().approve_server_action_id.id
+            try:
+                with self.env.cr.savepoint():
+                    self.env['ir.actions.server'].browse(action_id).with_context(
+                        active_model=record._name, active_id=record.id,
+                        active_ids=[record.id]).run()
+                done.append(record)
+            except Exception as error:  # keep going with the other records
+                _logger.exception("Bulk approve failed for %s", record)
+                failed.append((record, str(error)))
+        return self._bulk_result_action(_("Bulk Approve"), done, skipped,
+                                        failed)
+
+    @api.model
+    def bulk_reject_open(self, records):
+        """Open the wizard asking the reject reason for the selected records."""
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _("Bulk Reject"),
+            'res_model': 'bulk.reject.reason',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_res_model': records._name,
+                'default_res_ids': ','.join(str(i) for i in records.ids),
+            },
+        }
+
+    @api.model
+    def _optimize_server_action_code(self):
+        """Make the already created approval server actions fast.
+
+        Emails are queued (sent in the background by the Odoo mail scheduler)
+        instead of being sent one by one while the user waits, and chatter
+        posts no longer send their notification emails instantly."""
+        send_re = re.compile(r'\}\)\.send\(\)')
+        post_re = re.compile(r'\b(rec|record)\.message_post\(')
+        models_ids = self.sudo().with_context(active_test=False).search(
+            []).mapped('model_id').ids
+        if not models_ids:
+            return True
+        actions = self.env['ir.actions.server'].sudo().search([
+            ('state', '=', 'code'),
+            ('model_id', 'in', models_ids),
+            '|', ('code', 'ilike', 'x_approver_ids'),
+            ('code', 'ilike', 'x_approval_id'),
+        ])
+        for action in actions:
+            code = action.code or ''
+            new_code = send_re.sub('})', code)
+            new_code = post_re.sub(
+                r'\1.with_context(mail_notify_force_send=False).message_post(',
+                new_code)
+            if new_code != code:
+                action.code = new_code
+        return True
+
+    def action_add_pending_approval_column(self):
+        """Button: add / refresh the Pending Approval field, its list column,
+        the Group By option and the bulk actions. Needed for approvals that
+        were created before these features existed."""
+        for approval in self:
+            if approval.state in ('draft', 'cancel', 'fail'):
+                continue
+            field = approval.pending_approver_field_id
+            if field and not field.store:
+                # old non stored version: replace it with the stored one
+                approval._drop_pending_approver_field()
+            approval._create_pending_approver_field()
+            approval._add_pending_field_to_list_views()
+            approval._add_pending_filter_to_search_views()
+            approval._create_bulk_actions()
+        self._optimize_server_action_code()
+
     def set_draft_button(self):
         """Set the current approval to draft state"""
         self.state = 'draft'
@@ -3732,6 +4040,8 @@ for record in records:
         self.view_id.sudo().unlink()
         self.list_view_id.sudo().unlink()
         self.search_view_id.sudo().unlink()
+        self.pending_approver_field_id.depends = False
+        self.pending_approver_field_id.sudo().unlink()
         self.automation_action_id_two.sudo().unlink()
         self.automation_action_id_three.sudo().unlink()
         self.state_specific_approves_automation_id.sudo().unlink()
@@ -3741,6 +4051,8 @@ for record in records:
         self.approve_server_action_id.sudo().unlink()
         self.reject_server_action_id.sudo().unlink()
         self.re_send_server_action_id.sudo().unlink()
+        self.bulk_approve_action_id.sudo().unlink()
+        self.bulk_reject_action_id.sudo().unlink()
         self.custom_field_id.sudo().unlink()
         self.approve_state_id.sudo().unlink()
         self.reject_reason_id.sudo().unlink()
@@ -3799,6 +4111,8 @@ for record in records:
         self.view_id.sudo().unlink()
         self.list_view_id.sudo().unlink()
         self.search_view_id.sudo().unlink()
+        self.pending_approver_field_id.depends = False
+        self.pending_approver_field_id.sudo().unlink()
         self.automation_action_id_two.sudo().unlink()
         self.state_specific_approves_automation_id.sudo().unlink()
         self.automation_action_id_three.sudo().unlink()
@@ -3808,6 +4122,8 @@ for record in records:
         self.approve_server_action_id.sudo().unlink()
         self.reject_server_action_id.sudo().unlink()
         self.re_send_server_action_id.sudo().unlink()
+        self.bulk_approve_action_id.sudo().unlink()
+        self.bulk_reject_action_id.sudo().unlink()
         self.custom_field_id.sudo().unlink()
         self.approve_state_id.sudo().unlink()
         self.reject_reason_id.sudo().unlink()

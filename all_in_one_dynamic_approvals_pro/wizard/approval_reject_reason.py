@@ -136,12 +136,12 @@ class ApprovalRejectReason(models.TransientModel):
                         '</tr>'
                         '</tbody>'
                         '</table>'
-                }).send()
+                })
                 if self.env['ir.model'].search(
                         [('model', '=', origin_obj._name)]).is_mail_thread:
-                    origin_obj.message_post(
+                    origin_obj.with_context(mail_notify_force_send=False).message_post(
                         body=origin_obj._description + " is Rejected and Reason is " + user.reject_reason + " .",
                         subject="Rejected")
-                    origin_obj.message_post(
+                    origin_obj.with_context(mail_notify_force_send=False).message_post(
                         body="The request is Rejected and traceback sent to " + (origin_obj.create_uid.name or '') + " .",
                         subject="Rejection Mail")
