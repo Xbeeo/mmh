@@ -8,88 +8,75 @@
         <field name="inherit_id" ref="om_hr_payroll.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//div[@id='om_hr_payroll_account']" position="after">
-                <block title="Salary Accounts">
-                    <setting id="=salary_debit_acocunt" string="Debit Account" company_dependent="1" >
-                        <setting id="salary_expense_acocunt" string="Salary Expense" company_dependent="1" >
-                            <field name="salary_expense_account_id" options="{'no_create': True, 'no_open': True}"/>
-                         </setting>
-                    </setting>
-                    <setting id="=salary_credit_acocunt" string="Credit Account" company_dependent="1" >
-                        <setting id="salaries_payable_acocunt" string="Salaries Payable" company_dependent="1" >
-                            <field name="salaries_payable_account_id" options="{'no_create': True, 'no_open': True}"/>
-                        </setting>
-                        <setting id="eobi_payable_account" string="EOBI Payable" company_dependent="1" >
-                            <field name="eobi_payable_account_id" options="{'no_create': True, 'no_open': True}"/>
-                        </setting>
-                        <setting id="social_secuirty_payable_account" string="Social Secuirty Payable" company_dependent="1" >
-                            <field name="social_secuirty_payable_account_id" options="{'no_create': True, 'no_open': True}"/>
-                        </setting>
-                        <setting id="provident_fund_employee_contribution_payable_account" string="Provident Fund Employee Contribution Payable" company_dependent="1" >
-                            <field name="provident_fund_employee_contribution_payable_account_id" options="{'no_create': True, 'no_open': True}"/>
-                        </setting>
-                        <setting id="advance_tax_salaries_account" string="Advance Tax On Salaries" company_dependent="1" >
-                            <field name="advance_tax_salaries_account_id" options="{'no_create': True, 'no_open': True}"/>
-                        </setting>
-                        <setting id="advance_staff_agains_salary_deduction_account" string="Advance to Staff against Salary Deduction" company_dependent="1" >
-                            <field name="advance_staff_agains_salary_deduction_account_id" options="{'no_create': True, 'no_open': True}"/>
-                        </setting>
-                        <setting id="loan_against_PF_deduction_account" string="Loan Against PF Deduction" company_dependent="1" >
-                            <field name="loan_against_PF_deduction_account_id" options="{'no_create': True, 'no_open': True}"/>
-                        </setting>
-                        <setting id="deduction_against_loan_account" string="Deduction Against Loan" company_dependent="1" >
-                            <field name="deduction_against_loan_account_id" options="{'no_create': True, 'no_open': True}"/>
-                        </setting>
-                        <setting id="half_day_leave_deduction_account_id" string="Late Deduction" company_dependent="1" >
-                            <field name="half_day_leave_deduction_account_id" options="{'no_create': True, 'no_open': True}"/>
-                        </setting>
-                        <setting id="excess_leave_deduction_account" string="Short Hours Deduction" company_dependent="1" >
-                            <field name="excess_leave_deduction_account_id" options="{'no_create': True, 'no_open': True}"/>
-                        </setting>
-                        <setting id="deductions_account" string="Deductions" company_dependent="1" >
-                            <field name="deductions_account_id" options="{'no_create': True, 'no_open': True}"/>
-                        </setting>
 
+                <block title="Salary Accounts - Debit">
+                    <setting id="salary_expense_account" string="Salary Expense" company_dependent="1">
+                        <field name="salary_expense_account_id" options="{'no_create': True, 'no_open': True}"/>
                     </setting>
                 </block>
 
-                <block title="Employer Contribution Account">
-                    <setting id="=salary_debit_acocunt" string="EOBI Account" company_dependent="1" >
-                        <setting id="=eobi_debit_acocunt" string="Debit Account" company_dependent="1" >
-                            <setting id="eobi_employer_contribution_account_id" string="EOBI-Employer Contribution" company_dependent="1" >
-                                    <field name="eobi_employer_contribution_account_id" options="{'no_create': True, 'no_open': True}"/>
-                             </setting>
-                        </setting>
-                        <setting id="=eobi_credit_acocunt" string="Credit Account" company_dependent="1" >
-                            <setting id="eobi_payable_employer_account_id" string="EOBI Payable Employer" company_dependent="1" >
-                                <field name="eobi_payable_employer_account_id" options="{'no_create': True, 'no_open': True}"/>
-                             </setting>
-                        </setting>
+                <block title="Salary Accounts - Credit">
+                    <setting id="salaries_payable_account" string="Salaries Payable" company_dependent="1">
+                        <field name="salaries_payable_account_id" options="{'no_create': True, 'no_open': True}"/>
                     </setting>
-                    <setting id="=pf_acocunt" string="Provident Fund Account" company_dependent="1" >
-                        <setting id="=eobi_debit_acocunt" string="Debit Account" company_dependent="1" >
-                            <setting id="provident_fund_expense_account_id" string="Provident Fund Expense" company_dependent="1" >
-                                    <field name="provident_fund_expense_account_id" options="{'no_create': True, 'no_open': True}"/>
-                             </setting>
-                            <setting id="provident_fund_employee_contribution_i_payable_account_id" string="Provident Fund Employee Contribution Payable" company_dependent="1" >
-                                    <field name="provident_fund_employee_contribution_i_payable_account_id" options="{'no_create': True, 'no_open': True}"/>
-                             </setting>
-                            <setting id="provident_fund_employer_contribution_debit_payable_account_id" string="Provident Fund Employer Contribution Debit Payable" company_dependent="1" >
-                                    <field name="provident_fund_employer_contribution_debit_payable_account_id" options="{'no_create': True, 'no_open': True}"/>
-                             </setting>
-                        </setting>
-                        <setting id="=eobi_credit_acocunt" string="Credit Account" company_dependent="1" >
-                            <setting id="provident_fund_employer_contribution_credit_payable_account_id" string="Provident Fund Employer Contribution Credit Payable" company_dependent="1" >
-                                <field name="provident_fund_employer_contribution_credit_payable_account_id" options="{'no_create': True, 'no_open': True}"/>
-                             </setting>
-                            <setting id="Bank_Cash_account_id" string="Bank/Cash Account" company_dependent="1" >
-                                <field name="Bank_Cash_account_id" options="{'no_create': True, 'no_open': True}"/>
-                             </setting>
-                        </setting>
+                    <setting id="eobi_payable_account" string="EOBI Payable" company_dependent="1">
+                        <field name="eobi_payable_account_id" options="{'no_create': True, 'no_open': True}"/>
                     </setting>
-
+                    <setting id="social_security_payable_account" string="Social Security Payable" company_dependent="1">
+                        <field name="social_secuirty_payable_account_id" options="{'no_create': True, 'no_open': True}"/>
+                    </setting>
+                    <setting id="pf_employee_contribution_payable_account" string="Provident Fund Employee Contribution Payable" company_dependent="1">
+                        <field name="provident_fund_employee_contribution_payable_account_id" options="{'no_create': True, 'no_open': True}"/>
+                    </setting>
+                    <setting id="advance_tax_salaries_account" string="Advance Tax On Salaries" company_dependent="1">
+                        <field name="advance_tax_salaries_account_id" options="{'no_create': True, 'no_open': True}"/>
+                    </setting>
+                    <setting id="advance_staff_salary_deduction_account" string="Advance to Staff against Salary Deduction" company_dependent="1">
+                        <field name="advance_staff_agains_salary_deduction_account_id" options="{'no_create': True, 'no_open': True}"/>
+                    </setting>
+                    <setting id="loan_against_pf_deduction_account" string="Loan Against PF Deduction" company_dependent="1">
+                        <field name="loan_against_PF_deduction_account_id" options="{'no_create': True, 'no_open': True}"/>
+                    </setting>
+                    <setting id="deduction_against_loan_account" string="Deduction Against Loan" company_dependent="1">
+                        <field name="deduction_against_loan_account_id" options="{'no_create': True, 'no_open': True}"/>
+                    </setting>
+                    <setting id="late_deduction_account" string="Late Deduction" company_dependent="1">
+                        <field name="half_day_leave_deduction_account_id" options="{'no_create': True, 'no_open': True}"/>
+                    </setting>
+                    <setting id="short_hours_deduction_account" string="Short Hours Deduction" company_dependent="1">
+                        <field name="excess_leave_deduction_account_id" options="{'no_create': True, 'no_open': True}"/>
+                    </setting>
+                    <setting id="deductions_account" string="Deductions" company_dependent="1">
+                        <field name="deductions_account_id" options="{'no_create': True, 'no_open': True}"/>
+                    </setting>
                 </block>
 
+                <block title="EOBI Employer Contribution">
+                    <setting id="eobi_employer_contribution_debit" string="EOBI - Debit: Employer Contribution" company_dependent="1">
+                        <field name="eobi_employer_contribution_account_id" options="{'no_create': True, 'no_open': True}"/>
+                    </setting>
+                    <setting id="eobi_employer_payable_credit" string="EOBI - Credit: Payable Employer" company_dependent="1">
+                        <field name="eobi_payable_employer_account_id" options="{'no_create': True, 'no_open': True}"/>
+                    </setting>
+                </block>
 
+                <block title="Provident Fund Account">
+                    <setting id="pf_expense_debit" string="PF - Debit: Provident Fund Expense" company_dependent="1">
+                        <field name="provident_fund_expense_account_id" options="{'no_create': True, 'no_open': True}"/>
+                    </setting>
+                    <setting id="pf_employee_contribution_i_payable_debit" string="PF - Debit: Employee Contribution Payable" company_dependent="1">
+                        <field name="provident_fund_employee_contribution_i_payable_account_id" options="{'no_create': True, 'no_open': True}"/>
+                    </setting>
+                    <setting id="pf_employer_contribution_debit_payable" string="PF - Debit: Employer Contribution Debit Payable" company_dependent="1">
+                        <field name="provident_fund_employer_contribution_debit_payable_account_id" options="{'no_create': True, 'no_open': True}"/>
+                    </setting>
+                    <setting id="pf_employer_contribution_credit_payable" string="PF - Credit: Employer Contribution Credit Payable" company_dependent="1">
+                        <field name="provident_fund_employer_contribution_credit_payable_account_id" options="{'no_create': True, 'no_open': True}"/>
+                    </setting>
+                    <setting id="pf_bank_cash_account" string="PF - Credit: Bank/Cash Account" company_dependent="1">
+                        <field name="Bank_Cash_account_id" options="{'no_create': True, 'no_open': True}"/>
+                    </setting>
+                </block>
 
             </xpath>
         </field>

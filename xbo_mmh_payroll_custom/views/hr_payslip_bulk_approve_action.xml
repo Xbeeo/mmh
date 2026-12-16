@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Server action: shows up in the Actions menu of the payslip list -->
+        <record id="action_bulk_approve_payslips" model="ir.actions.server">
+            <field name="name">Bulk Approve</field>                              <!-- Label in the Actions menu -->
+            <field name="model_id" ref="om_hr_payroll.model_hr_payslip"/>        <!-- The action works on payslips -->
+            <field name="binding_model_id" ref="om_hr_payroll.model_hr_payslip"/><!-- Puts it in the Actions menu of that model -->
+            <field name="binding_view_types">list</field>                        <!-- Show only in list view, not on the form -->
+            <field name="state">code</field>                                     <!-- The action runs Python code -->
+            <field name="code">action = records.action_bulk_approve()</field>    <!-- `records` = selected rows -->
+        </record>
+    </data>
+</odoo>

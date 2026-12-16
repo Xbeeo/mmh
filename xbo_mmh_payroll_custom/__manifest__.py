@@ -42,10 +42,13 @@
         'views/hr_deduction_views.xml',
         'views/hr_leave_type_view.xml',
         'views/resource_calendar_views.xml',
+        'views/hr_payslip_bulk_approve_action.xml',
         'views/provident_fund_detail_view.xml',
+        'views/employee_clearance_views.xml',
         'wizards/provident_fund_profit.xml',
         'wizards/provident_fund_disbursed.xml',
         'wizards/print_employee_payslip.xml',
+        'wizards/hr_loan_manual_payment_wizard_views.xml',
         # 'wizards/hr_loan_fixed_installment_views.xml',
     ],
 

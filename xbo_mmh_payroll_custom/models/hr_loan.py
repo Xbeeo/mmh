@@ -24,6 +24,7 @@ from datetime import datetime
 from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError, UserError
+from odoo.orm import domains
 
 
 class HrLoan(models.Model):
@@ -107,6 +108,8 @@ class HrLoan(models.Model):
     total_pf_amount = fields.Float(string="Total PF Amount", store=True,
                                      compute='_compute_total_pf_amount',)
 
+    journal_id = fields.Many2one('account.journal', 'Payment Method',domain="[('type', 'in', ['cash','bank'])]",)
+
 
     state = fields.Selection(
         [('draft', 'Draft'), ('waiting_approval_1', 'Submitted'),
@@ -115,6 +118,23 @@ class HrLoan(models.Model):
                                                   "loan request.", copy=False, tracking=True)
 
     reason = fields.Char(string="Reason")
+
+    journal_entry_ids = fields.One2many(
+        'account.move',
+        'loan_id',
+        string='Journal Entries',
+
+    )
+
+    journal_entry_count = fields.Integer(
+        string='Journal Entries',
+        compute='_compute_journal_entry_count',
+    )
+
+    @api.depends('journal_entry_ids')
+    def _compute_journal_entry_count(self):
+        for loan in self:
+            loan.journal_entry_count = len(loan.journal_entry_ids)
 
 
     @api.onchange('loan_amount')
@@ -149,6 +169,63 @@ class HrLoan(models.Model):
             loan.total_amount = loan.loan_amount
             loan.total_paid_amount = total_paid
             loan.balance_amount = loan.loan_amount - total_paid
+
+    def _create_loan_journal_entry(self):
+        for loan in self:
+            # Duplicate entry create na ho
+            if loan.journal_entry_ids:
+                continue
+
+            if not loan.company_id.deduction_against_loan_account_id:
+                raise UserError(
+                    _("Please configure Deduction Against Loan Account in Company.")
+                )
+
+            if not loan.journal_id:
+                raise UserError(_("Please Set Payment Method."))
+
+            credit_account = loan.journal_id.default_account_id
+
+            if not credit_account:
+                raise UserError(
+                    _("Please configure Default Account in the selected Journal.")
+                )
+
+            debit_account = loan.company_id.deduction_against_loan_account_id
+
+            # Employee Partner
+            partner = (
+                    loan.employee_id.work_contact_id
+                    or loan.employee_id.address_home_id
+            )
+
+            move = self.env['account.move'].create({
+                'move_type': 'entry',
+                'date': fields.Date.today(),
+                'journal_id': loan.journal_id.id,
+                'company_id': loan.company_id.id,
+                'ref': loan.name,
+                'loan_id': loan.id,
+                'line_ids': [
+                    (0, 0, {
+                        'name': loan.name,
+                        'account_id': debit_account.id,
+                        'partner_id': partner.id if partner else False,
+                        'debit': loan.loan_amount,
+                        'credit': 0.0,
+                    }),
+                    (0, 0, {
+                        'name': loan.name,
+                        'account_id': credit_account.id,
+                        'partner_id': partner.id if partner else False,
+                        'debit': 0.0,
+                        'credit': loan.loan_amount,
+                    }),
+                ],
+            })
+
+            # Post Journal Entry
+            move.action_post()
 
     def action_fixed_installment(self):
         self.ensure_one()
@@ -260,12 +337,21 @@ class HrLoan(models.Model):
         self.write({'state': 'draft'})
 
     def action_approve(self):
-        """ Function to approve loan request"""
-        for data in self:
-            if not data.loan_lines:
+        """Approve loan after creating journal entry."""
+        for loan in self:
+            if not loan.loan_lines:
                 raise ValidationError(_("Please Compute installment"))
-            else:
-                self.write({'state': 'approve'})
+
+            if not loan.journal_id:
+                raise ValidationError(
+                    _("Please Set Payment Method before Approved!")
+                )
+
+            # Create and post journal entry first
+            loan._create_loan_journal_entry()
+
+            # Approve loan after successful journal posting
+            loan.write({'state': 'approve'})
 
     def unlink(self):
         """ Function which restrict the deletion of approved or submitted
@@ -277,3 +363,34 @@ class HrLoan(models.Model):
                     'or cancelled state'))
         return super(HrLoan, self).unlink()
 
+    def action_manual_payment(self):
+        """Open the manual payment wizard for this loan."""
+        self.ensure_one()
+        # Do not open the wizard when every installment is already paid
+        if not self.loan_lines.filtered(lambda l: not l.paid):
+            raise UserError(_("There is no unpaid installment available."))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Manual Payment'),
+            'res_model': 'hr.loan.manual.payment.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            # Pass loan to the wizard as default value
+            'context': {'default_loan_id': self.id},
+        }
+
+
+    def action_view_journal_entries(self):
+        self.ensure_one()
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Loan Journal Entries'),
+            'res_model': 'account.move',
+            'view_mode': 'list,form',
+            'domain': [('loan_id', '=', self.id)],
+            'context': {
+                'default_loan_id': self.id,
+                'default_move_type': 'entry',
+            },
+        }

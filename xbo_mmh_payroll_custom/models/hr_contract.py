@@ -123,6 +123,33 @@ class HrContract(models.Model):
 
 
     @api.model
+    def ad_calculation(self, payslip):
+        # Convert payslip dates to datetime range (start of first day to end of last day)
+        date_from = fields.Date.to_date(payslip.date_from)
+        date_to = fields.Date.to_date(payslip.date_to)
+        day_from = datetime.combine(date_from, time.min)
+        day_to = datetime.combine(date_to, time.max)
+
+        # Get the absent scheduled days of this employee (same method used in el_calculation)
+        absent_data = self.employee_id._get_absent_scheduled_days(
+            day_from,
+            day_to,
+            calendar=self.resource_calendar_id,
+        )
+        absent_days = absent_data['absent_scheduled_days']
+
+        # Deduct one day salary for every absent day
+        if absent_days and absent_days > 0:
+            # Number of days of the payslip month (same logic as other calculations)
+            no_of_days = self._numberOfDays(date_from.year, date_from.month)
+            per_day_salary = self.wage / no_of_days
+            return per_day_salary * absent_days
+
+        # No absent days, so no deduction
+        return 0
+
+
+    @api.model
     def ld_calculation(self, inputs):
         obj_amount = sum(
             self.env['hr.payslip.input'].search([('payslip_id', '=', inputs.id), ('code', '=', 'LD')]).mapped(

@@ -20,4 +20,6 @@ from . import hr_leave_allocation
 from . import tax_slab_line
 from . import fbr_tax_month
 from . import hr_deduction
+from . import hr_employee_schedules_history
+from . import employee_clearance
 

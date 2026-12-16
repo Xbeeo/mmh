@@ -99,7 +99,8 @@
             <field name="name">W.H.T</field>
             <field name="category_id" ref="om_hr_payroll.DED"/>
             <field name="amount_select">code</field>
-            <field name="amount_python_compute">result = -(contract.wht_calculation(categories.BASIC, categories.ALW))</field>
+            <field name="amount_python_compute">result = -(contract.wht_calculation(categories.BASIC, categories.ALW))
+            </field>
             <field name="appears_on_payslip" eval="True"/>
             <field name="sequence" eval="160"/>
         </record>
@@ -140,7 +141,9 @@
             <field name="name">Social Security</field>
             <field name="category_id" ref="om_hr_payroll.DED"/>
             <field name="amount_select">code</field>
-            <field name="amount_python_compute">result = -((contract.minimum_wage/100)*contract.social_security_percentage)</field>
+            <field name="amount_python_compute">result =
+                -((contract.minimum_wage/100)*contract.social_security_percentage)
+            </field>
             <field name="appears_on_payslip" eval="True"/>
             <field name="sequence" eval="165"/>
         </record>
@@ -163,6 +166,22 @@
             <field name="amount_python_compute">result = -(contract.hdl_calculation(payslip))</field>
             <field name="appears_on_payslip" eval="True"/>
             <field name="sequence" eval="175"/>
+        </record>
+
+        <record id="hr_rule_category_absent_info" model="hr.salary.rule.category">
+            <field name="name">Absent Deduction Info</field>
+            <field name="code">ADINFO</field>
+            <field name="parent_id" eval="False"/>
+        </record>
+
+        <record id="hr_rule_absent_deduction" model="hr.salary.rule">
+            <field name="code">AD</field>
+            <field name="name">Absent Deduction</field>
+            <field name="category_id" ref="om_hr_payroll.DED"/>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -(contract.ad_calculation(payslip))</field>
+            <field name="appears_on_payslip" eval="True"/>
+            <field name="sequence" eval="199"/>
         </record>
 
 
@@ -189,7 +208,7 @@
 
         <record id="om_hr_payroll.hr_rule_meal" model="hr.salary.rule">
             <field name="name">Fuel Reimbursement</field>
-            <field name="code">Fuel </field>
+            <field name="code">Fuel</field>
             <field name="category_id" ref="xbo_mmh_payroll_custom.SPECIALALW"/>
             <field name="sequence" eval="106"/>
         </record>
@@ -205,7 +224,6 @@
             <field name="amount_python_compute">result = categories.BASIC + categories.ALW+ categories.Medical + categories.SPECIALALW + categories.DED</field>
 
         </record>
-
 
 
     </data>

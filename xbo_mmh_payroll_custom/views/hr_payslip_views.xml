@@ -11,6 +11,10 @@
                                 class="oe_highlight"/>
             </xpath>
 
+<!--            <xpath expr="//field[@name='credit_note']" position="after">-->
+<!--                <field name="absent_deduction" />-->
+<!--            </xpath>-->
+
             <xpath expr="//field[@name='input_line_ids']//list//field[@name='sequence']" position="after">
                 <field name="loan_line_id" column_invisible="True"/>
             </xpath>

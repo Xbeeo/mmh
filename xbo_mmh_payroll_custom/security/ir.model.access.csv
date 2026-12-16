@@ -21,6 +21,10 @@ access_tax_slab_line,tax_slab_line,model_tax_slab_line,,1,1,1,1
 access_fbr_tax_month,fbr.tax.month,model_fbr_tax_month,,1,1,1,1
 access_hr_deduction_user,hr.deduction.user,model_hr_deduction,base.group_user,1,1,1,1
 access_hr_deduction_input,hr.deduction.input,model_hr_deduction_input,base.group_user,1,1,1,1
+access_hr_employee_calendar_history_user,access.hr.employee.calendar.history.user,model_hr_employee_calendar_history,base.group_user,1,1,1,1
+cess_employee_clearance_form,employee.clearance.form,model_employee_clearance_form,base.group_user,1,1,1,1
+access_employee_clearance_line,employee.clearance.line,model_employee_clearance_line,base.group_user,1,1,1,1
+access_hr_loan_manual_payment_wizard,hr.loan.manual.payment.wizard,model_hr_loan_manual_payment_wizard,base.group_user,1,1,1,1
 
 
 

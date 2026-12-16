@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_employee_clearance_form" model="ir.ui.view">
+        <field name="name">employee.clearance.form</field>
+        <field name="model">employee.clearance.form</field>
+        <field name="arch" type="xml">
+            <form string="Employee Exit &amp; Clearance Form">
+                <sheet>
+
+                    <div class="text-center">
+                        <h2>EMPLOYEE EXIT &amp; CLEARANCE FORM</h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="last_working_day"/>
+                            <field name="date_of_resignation"/>
+                        </group>
+                         <group>
+                            <field name="designation"/>
+                            <field name="department"/>
+                            <field name="reason_for_leaving"/>
+                            <field name="contact_number"/>
+                        </group>
+                    </group>
+
+                    <separator string="DEPARTMENTAL CLEARANCE"/>
+
+                    <field name="clearance_line_ids">
+                        <list editable="bottom">
+                            <field name="department"/>
+                            <field name="cleared"/>
+                            <field name="remarks" />
+                            <field name="signature"/>
+                            <field name="date"/>
+                        </list>
+                    </field>
+
+                    <separator string="FINAL SETTLEMENT &amp; APPROVAL"/>
+                    <group>
+                        <group>
+                            <field name="outstanding_dues"/>
+                            <field name="employee_signature"/>
+                            <field name="hr_verification"/>
+                            <field name="management_approval"/>
+
+                        </group>
+                        <group>
+                            <field name="final_settlement_amount"/>
+                            <field name="hr_verification_date"/>
+                            <field name="management_approval_date"/>
+                        </group>
+                    </group>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_employee_clearance_list" model="ir.ui.view">
+        <field name="name">employee.clearance.list</field>
+        <field name="model">employee.clearance.form</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="employee_id"/>
+                <field name="department"/>
+                <field name="date_of_resignation"/>
+                <field name="last_working_day"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_employee_clearance_form" model="ir.actions.act_window">
+        <field name="name">Employee Clearance Form</field>
+        <field name="res_model">employee.clearance.form</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="menu_employee_clearance_form"
+        name="Employee Clearance Form"
+        parent="om_hr_payroll.menu_payroll_employee"
+        action="action_employee_clearance_form"
+        sequence="50"
+    />
+
+</odoo>
