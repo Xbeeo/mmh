@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_vendor_bank_file_xlsx" model="ir.actions.report">
+        <field name="name">Vendor Bank File Excel</field>
+        <field name="model">vendor.bank.file.wizard</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">xbo_mmh_report.report_vendor_bank_file_xlsx</field>
+        <field name="report_file">Vendor_Bank_File</field>
+        <field name="binding_model_id" ref="model_vendor_bank_file_wizard"/>
+    </record>
+
+    <record id="view_vendor_bank_file_wizard_form" model="ir.ui.view">
+        <field name="name">vendor.bank.file.wizard.form</field>
+        <field name="model">vendor.bank.file.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Vendor Bank File">
+                <group>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                    <field name="partner_ids"
+                           widget="many2many_tags"
+                           options="{'no_create': True}"/>
+                </group>
+                <footer>
+                    <button name="action_print_pdf"
+                            string="Print PDF"
+                            type="object"
+                            class="btn-primary"/>
+                    <button name="action_print_excel"
+                            string="Print Excel"
+                            type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel"
+                            special="cancel"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_vendor_bank_file_wizard" model="ir.actions.act_window">
+        <field name="name">Vendor Bank File</field>
+        <field name="res_model">vendor.bank.file.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_vendor_bank_file_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_vendor_bank_file"
+              name="Vendor Bank File"
+              parent="account.menu_finance_payables"
+              action="action_vendor_bank_file_wizard"
+              sequence="50"/>
+
+</odoo>

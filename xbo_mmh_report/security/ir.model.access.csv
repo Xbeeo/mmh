@@ -18,3 +18,4 @@ access_leave_request_report_wizard,leave.request.report.wizard,model_leave_reque
 access_employee_attendance_summary_wizard,employee.attendance.summary.wizard,model_employee_attendance_summary_wizard,,1,1,1,1
 access_employee_leave_summary_wizard,employee.leave.summary.wizard,model_employee_leave_summary_wizard,,1,1,1,1
 access_shift_history_report_wizard,shift.history.report.wizard,model_shift_history_report_wizard,,1,1,1,1
+access_vendor_bank_file_wizard,vendor.bank.file.wizard,model_vendor_bank_file_wizard,,1,1,1,1

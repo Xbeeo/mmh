@@ -93,7 +93,7 @@ class EmployeeLeaveSummaryWizard(models.TransientModel):   # Transient = wizard,
         alloc_headers = ['RowNumber', 'LeaveType', 'LeaveQuota', 'Quota Start Date', 'Quota End Date',
                         'LeaveTaken', 'RemainingLeaves']
         taken_headers = ['RowNumber', 'LeaveType', 'Month', 'Year', 'Reason', 'LeaveDuration',
-                         'ApplicationDate', 'FromDate', 'ToDate', 'NoOfDays', 'StatusName']
+                         'ApplicationDate', 'FromDate', 'ToDate', 'NoOfDays','Approval By', 'Requested By', 'StatusName']
         total_cols = max(len(alloc_headers), len(taken_headers))   # Titles are merged across this many columns
         widths = [0] * total_cols                                  # For auto column width
 
@@ -168,6 +168,19 @@ class EmployeeLeaveSummaryWizard(models.TransientModel):   # Transient = wizard,
 
             for index, leave in enumerate(emp_leaves, start=1):
                 applied = fields.Datetime.context_timestamp(self, leave.create_date)   # In the user's timezone
+                approver = leave.second_approver_id or leave.first_approver_id
+
+                if not approver:
+                    for message in leave.message_ids.sorted(
+                            key=lambda m: m.date or fields.Datetime.now(),
+                            reverse=True
+                    ):
+                        state_tracking = message.tracking_value_ids.filtered(
+                            lambda t: t.field_id.name == 'state'
+                        )
+                        if state_tracking and message.author_id:
+                            approver = message.author_id
+                            break
                 values = [
                     index,
                     leave.holiday_status_id.name or '',
@@ -179,6 +192,8 @@ class EmployeeLeaveSummaryWizard(models.TransientModel):   # Transient = wizard,
                     leave.request_date_from.strftime('%d-%B-%Y (%A)'),
                     leave.request_date_to.strftime('%d-%B-%Y (%A)'),
                     leave.number_of_days,
+                    approver.name or '',
+                    leave.create_uid.name or '',
                     state_labels.get(leave.state, leave.state),             # e.g. Approved
                 ]
                 for col, val in enumerate(values):

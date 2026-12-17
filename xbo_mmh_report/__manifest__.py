@@ -35,6 +35,7 @@
         'report/absent_late_report.xml',
         'report/stock_expiry_report.xml',
         'report/purchase_analysis_report.xml',
+        'report/vendor_bank_file_template.xml',
         'report/report_action.xml',
         'wizards/multidays_profit_loss_wizard.xml',
         'wizards/pos_profit_loss_wizard_views.xml',
@@ -56,6 +57,7 @@
         'wizards/employee_attendance_summary_wizard_views.xml',
         'wizards/employee_leave_summary_wizard_views.xml',
         'wizards/shift_history_report_wizard_views.xml',
+        'wizards/vendor_bank_file_wizard_view.xml',
 
     ],
 

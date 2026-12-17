@@ -204,5 +204,8 @@ class AbsentLateWizard(models.TransientModel):
                     })
 
             current_date += timedelta(days=1)
-
+        # Late employees first, Absent employees afterward
+        report_lines.sort(
+            key=lambda line: 0 if line['status'] == 'Late' else 1
+        )
         return report_lines

@@ -27,8 +27,8 @@ class VendorBalanceWizard(models.TransientModel):
         lines = []
         for p in partners:
             balance = self._get_balance(p)
-            if balance <= 0:
-                continue
+            # if balance <= 0:
+            #     continue
             address = ', '.join(filter(None, [p.street, p.street2, p.city, p.country_id.name]))
             lines.append({
                 'type': 'Vendors',

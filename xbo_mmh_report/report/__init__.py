@@ -9,3 +9,5 @@ from . import inventory_analysis_report
 from . import stock_expiry_report
 from . import purchase_analysis_report
 from . import absent_late_report
+from . import vendor_bank_file_report
+from . import vendor_bank_file_xlsx

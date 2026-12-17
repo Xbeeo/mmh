@@ -150,6 +150,20 @@ class LeaveRequestReportWizard(models.TransientModel):   # Transient = wizard, r
             # Approver: second approver if there was a second approval, otherwise the first approver
             approver = leave.second_approver_id or leave.first_approver_id
 
+            # If approval fields are empty, get approver from chatter tracking
+            if not approver:
+                for message in leave.message_ids.sorted(
+                        key=lambda m: m.date or fields.Datetime.now(),
+                        reverse=True
+                ):
+                    state_tracking = message.tracking_value_ids.filtered(
+                        lambda t: t.field_id.name == 'state'
+                    )
+
+                    if state_tracking and message.author_id:
+                        approver = message.author_id
+                        break
+
             # Approval/Rejection date: last update of the request, only when it is approved or refused
             decided = None
             if leave.state in ('validate', 'refuse'):

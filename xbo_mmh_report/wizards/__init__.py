@@ -20,3 +20,4 @@ from . import leave_request_report_wizard
 from . import employee_attendance_summary_wizard_views
 from . import employee_leave_summary_wizard
 from . import shift_history_report_wizard
+from . import vendor_bank_file_wizard

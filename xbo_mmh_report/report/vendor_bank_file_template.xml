@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_vendor_bank_file_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="wizard">
+                <div class="page" style="font-size:12px;">
+
+                    <div class="text-center">
+                        <h3>
+                            <span t-esc="data['company'].name"/>
+                        </h3>
+                        <h4>BI-Tahir.MMH</h4>
+                        <h5>
+                            As of
+                            <span t-esc="data['date_to'].strftime('%B %d, %Y')"/>
+                        </h5>
+                    </div>
+
+                    <div>
+                        <strong>
+                            <span t-esc="data['print_datetime'].strftime('%I:%M %p')"/>
+                        </strong>
+                        <br/>
+                        <span t-esc="data['print_datetime'].strftime('%d-%m-%y')"/>
+                    </div>
+
+                    <strong>Accrual Basis</strong>
+                    <hr style="border-top:3px solid black;"/>
+
+                    <h5 class="text-center">Banks</h5>
+
+                    <table class="table table-borderless"
+                           style="width:100%; font-size:12px;">
+                        <thead>
+                            <tr style="border-bottom:1px solid black;">
+                                <th>Name Fax #</th>
+                                <th>Name Account #</th>
+                                <th>Name</th>
+                                <th class="text-end">Credit</th>
+                                <th>Memo</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <t t-foreach="data['lines']" t-as="line">
+                                <tr>
+                                    <td>
+                                        <span t-esc="line['bic']"/>
+                                    </td>
+                                    <td>
+                                        <span t-esc="line['account_number']"/>
+                                    </td>
+                                    <td>
+                                        <span t-esc="line['vendor_name']"/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-esc="'{:,.2f}'.format(line['credit'])"/>
+                                    </td>
+                                    <td>
+                                        <span t-esc="line['memo']"/>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+
+                        <tfoot>
+                            <tr style="border-top:1px solid black;">
+                                <td colspan="3" class="text-end">
+                                    <strong>Total Credit</strong>
+                                </td>
+                                <td class="text-end">
+                                    <strong>
+                                        <span t-esc="'{:,.2f}'.format(data['total_credit'])"/>
+                                    </strong>
+                                </td>
+                                <td/>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_vendor_bank_file_pdf" model="ir.actions.report">
+        <field name="name">Vendor Bank File PDF</field>
+        <field name="model">vendor.bank.file.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">xbo_mmh_report.report_vendor_bank_file_document</field>
+        <field name="report_file">xbo_mmh_report.report_vendor_bank_file_document</field>
+        <field name="binding_model_id" ref="model_vendor_bank_file_wizard"/>
+    </record>
+</odoo>
