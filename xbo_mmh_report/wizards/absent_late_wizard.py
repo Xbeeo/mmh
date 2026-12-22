@@ -3,6 +3,10 @@ from odoo.exceptions import UserError
 from datetime import datetime, time, timedelta
 import pytz
 
+import base64
+import io
+import xlsxwriter
+
 
 class AbsentLateWizard(models.TransientModel):
     _name = 'absent.late.wizard'
@@ -19,6 +23,11 @@ class AbsentLateWizard(models.TransientModel):
         required=True,
         default=fields.Date.today
     )
+
+    shift_ids = fields.Many2many('hr.shift', string='Shifts')
+
+    file_data = fields.Binary(readonly=True)
+    file_name = fields.Char()
 
     def action_print_report(self):
         self.ensure_one()
@@ -118,7 +127,7 @@ class AbsentLateWizard(models.TransientModel):
                 scheduled_start = min(scheduled_starts)
 
                 # 15 minutes grace period
-                late_time = scheduled_start + timedelta(minutes=15)
+                late_time = scheduled_start + timedelta(minutes=30)
 
                 # Get employee attendance of this local date
                 attendances = Attendance.search([
@@ -126,6 +135,19 @@ class AbsentLateWizard(models.TransientModel):
                     ('check_in', '>=', utc_start),
                     ('check_in', '<', utc_end),
                 ], order='check_in asc')
+
+                if self.shift_ids:
+                    if attendances:
+                        # Keep only attendance worked in the selected shifts
+                        attendances = attendances.filtered(
+                            lambda a: a.shift_id in self.shift_ids
+                        )
+                        # Employee worked another shift, so skip him
+                        if not attendances:
+                            continue
+                    # No attendance: show as absent only if his shift is selected
+                    elif not (self.shift_ids & (employee.shift_id | employee.shift_ids)):
+                        continue
 
                 if not attendances:
 
@@ -209,3 +231,50 @@ class AbsentLateWizard(models.TransientModel):
             key=lambda line: 0 if line['status'] == 'Late' else 1
         )
         return report_lines
+
+    def action_print_excel(self):
+        self.ensure_one()
+        if self.date_from > self.date_to:
+            raise UserError(_("Date From cannot be greater than Date To."))
+
+        # Create the workbook in memory
+        output = io.BytesIO()
+        workbook = xlsxwriter.Workbook(output, {'in_memory': True})
+        sheet = workbook.add_worksheet('Absent & Late')
+
+        # Cell styles
+        title = workbook.add_format({'bold': True, 'font_size': 14, 'align': 'center'})
+        head = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#E9ECEF', 'align': 'center'})
+        cell = workbook.add_format({'border': 1, 'align': 'center'})
+
+        sheet.merge_range('A1:H1', 'Absent & Late Employee Report', title)
+        sheet.merge_range('A2:H2', 'From %s To %s' % (
+            self.date_from.strftime('%d-%m-%Y'), self.date_to.strftime('%d-%m-%Y')), title)
+        sheet.set_column('A:A', 8)
+        sheet.set_column('B:B', 14)
+        sheet.set_column('C:C', 30)
+        sheet.set_column('D:H', 15)
+
+        # Table header
+        headers = ['Sr No', 'Date', 'Employee', 'Status', 'Check In',
+                   'Check Out', 'Worked Hours', 'Late By']
+        sheet.write_row(3, 0, headers, head)
+
+        # Same data that the PDF uses
+        keys = ['date', 'employee', 'status', 'check_in', 'check_out', 'worked_hours', 'late_by']
+        for sr, line in enumerate(self._get_report_lines(), start=1):
+            sheet.write_row(sr + 3, 0, [sr] + [line[key] for key in keys], cell)
+
+        workbook.close()
+
+        # Save the file and download it
+        self.write({
+            'file_data': base64.b64encode(output.getvalue()),
+            'file_name': 'Absent_Late_%s_to_%s.xlsx' % (self.date_from, self.date_to),
+        })
+        return {
+            'type': 'ir.actions.act_url',
+            'url': '/web/content/?model=%s&id=%s&field=file_data&filename_field=file_name&download=true'
+                   % (self._name, self.id),
+            'target': 'self',
+        }
