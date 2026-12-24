@@ -656,7 +656,7 @@ for record in self:
                     'model_id': self.model_id.id,
                     'readonly': 'True',
                     'store': 'True',
-                    'depends': 'stage_id,x_approval_id,x_compute',
+                    'depends': self._get_approver_lines_depends('stage_id'),
                     'compute': """
 for rec in self:
     lines=[(5,0,0)]
@@ -1348,7 +1348,7 @@ for rec in self:
                     'model_id': self.model_id.id,
                     'readonly': 'True',
                     'store': 'True',
-                    'depends': 'state,x_approval_id,x_compute',
+                    'depends': self._get_approver_lines_depends('state'),
                     'compute': """
 for rec in self:
     lines=[(5,0,0)]
@@ -3853,6 +3853,30 @@ for record in self:
             },
         }
 
+    def _get_approver_lines_depends(self, state_field):
+        """Dependencies of the stored ``x_approver_ids`` field.
+
+        The approvers (lines) are rebuilt from scratch every time one of the
+        dependencies changes, which restarts the approval. A change of the
+        record's state / stage must only do that for state specific
+        approvals; otherwise an already approved record would restart its
+        approval as soon as it moves to the next state."""
+        self.ensure_one()
+        if self.state_specific_approval:
+            return state_field + ',x_approval_id,x_compute'
+        return 'x_approval_id,x_compute'
+
+    def _fix_approval_restart_on_state_change(self):
+        """Existing approvals: stop rebuilding the approvers (restarting the
+        approval) when the state / stage of the record changes."""
+        for approval in self:
+            field = approval.approver_ids.sudo()
+            if not field or approval.state_specific_approval:
+                continue
+            depends = [d.strip() for d in (field.depends or '').split(',')]
+            if 'state' in depends or 'stage_id' in depends:
+                field.depends = 'x_approval_id,x_compute'
+
     @api.model
     def _optimize_server_action_code(self):
         """Make the already created approval server actions fast.
@@ -3889,6 +3913,7 @@ for record in self:
         for approval in self:
             if approval.state in ('draft', 'cancel', 'fail'):
                 continue
+            approval._fix_approval_restart_on_state_change()
             field = approval.pending_approver_field_id
             if field and not field.store:
                 # old non stored version: replace it with the stored one

@@ -22,7 +22,7 @@
 ########################################################################################
 {
     'name': 'All in One Dynamic Approvals Pro',
-    'version': '19.0.0.0',
+    'version': '19.0.0.1',
     'category': 'All',
     'summary': 'Create dynamic approval to any model.',
     'description': 'you can create desirable approvals without any '
